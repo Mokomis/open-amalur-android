@@ -182,4 +182,20 @@ enum {
     INTERACTION_JUMP_DOWN_ACTION = 0x00e50920 /* Locomotion_Jump_Down */
 };
 
+/* Actor/component layout for movement, animation, and mount prototyping
+ * (cs:15032, f_00DBAC90, f_00F5DD50, f_00E3CE60, f_00F34EC0). */
+enum {
+    MOUNT_PLAYER_MANAGER = SPELL_SYSTEM_MANAGER,
+    MOUNT_PLAYER_LIST = 0x164c,
+    MOUNT_PLAYER_LIST_ENTRIES = 0x04,
+    MOUNT_PLAYER_LIST_COUNT = 0x08,
+    MOUNT_AI_PART = 2,
+    MOUNT_ANIMATION_PART = 4,
+    MOUNT_TRANSFORM_PART = 6,
+    MOUNT_PROFILE_PART = 8,
+    MOUNT_TRANSFORM_POSITION = 0x24,
+    MOUNT_VECTOR_Y = 4,
+    MOUNT_VECTOR_Z = 8
+};
+
 #endif
