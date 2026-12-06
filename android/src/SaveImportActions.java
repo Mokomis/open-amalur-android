@@ -11,10 +11,15 @@ import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -22,6 +27,7 @@ import java.util.Set;
 
 final class SaveImportActions {
     static final int SELECT_SAVES = 15;
+    static final int SELECT_EXPORT_DIR = 16;
     private static final int MAX_FILES = 256;
     private static final int MAX_FILE_BYTES = 64 * 1024 * 1024;
     private static final String DROIDDECK_AUTHORITY = "com.droiddeck.launcher.documents";
@@ -36,10 +42,27 @@ final class SaveImportActions {
 
     void show() {
         if (importing) return;
-        VeilDialogs.show(new AlertDialog.Builder(activity).setTitle("Import Saves")
-                .setItems(new String[]{"GameNative", "DroidDeck"}, (dialog, source) ->
-                        showSource(source == 1))
+        VeilDialogs.show(new AlertDialog.Builder(activity).setTitle("Import / Export Saves")
+                .setItems(new String[]{"Import from folder / GameNative", "Import from DroidDeck", "Export Saves (Backup)"},
+                        (dialog, choice) -> {
+                            if (choice == 2) showExport();
+                            else showSource(choice == 1);
+                        })
                 .setNegativeButton("Cancel", null));
+    }
+
+    private void showExport() {
+        VeilDialogs.show(new AlertDialog.Builder(activity).setTitle("Export Saves")
+                .setMessage("Choose a folder (for example, Download) to back up your Open Amalur save files "
+                        + "(svd_fmt_*.sav). A new OpenAmalur-Saves folder will be created inside it.")
+                .setNegativeButton("Back", null)
+                .setPositiveButton("Choose folder", (dialog, button) -> openExportPicker()));
+    }
+
+    private void openExportPicker() {
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        activity.startActivityForResult(picker, SELECT_EXPORT_DIR);
     }
 
     private void showSource(boolean fromDroidDeck) {
@@ -49,8 +72,8 @@ final class SaveImportActions {
                     + "1041720 → remote → autocloud → save. "
                     + "Select the svd_fmt_*.sav files. If DroidDeck is missing from the picker, "
                     + "open DroidDeck once and return here."
-                : "Choose the svd_fmt_*.sav files from your GameNative export in Download/GameNative.";
-        VeilDialogs.show(new AlertDialog.Builder(activity).setTitle(fromDroidDeck ? "Import from DroidDeck" : "Import from GameNative")
+                : "Choose the svd_fmt_*.sav files from a backup folder or your GameNative export in Download.";
+        VeilDialogs.show(new AlertDialog.Builder(activity).setTitle(fromDroidDeck ? "Import from DroidDeck" : "Import Saves")
                 .setMessage(details + "\n\nMatching Open Amalur saves are backed up before replacement. "
                         + "Restart the game after importing.")
                 .setNegativeButton("Back", null)
@@ -178,6 +201,83 @@ final class SaveImportActions {
                 }
             });
         }, "save-import").start();
+    }
+
+    void exportTo(Uri treeUri) {
+        if (importing || treeUri == null) return;
+        importing = true;
+        AlertDialog progress = VeilDialogs.show(new AlertDialog.Builder(activity).setTitle("Exporting Saves")
+                .setMessage("Finding save files…").setCancelable(false));
+        new Thread(() -> {
+            int exported = 0;
+            String folderName = null;
+            String error = null;
+            try {
+                File root = GameStorage.requireRoot(activity.getApplicationContext());
+                File sourceDir = new File(root, "offline-saves/working/autocloud/save");
+                File[] found = sourceDir.isDirectory()
+                        ? sourceDir.listFiles(file -> file.isFile() && validName(file.getName()))
+                        : null;
+                if (found == null || found.length == 0)
+                    throw new IOException("No Open Amalur save files were found to export.");
+                Arrays.sort(found, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+                Uri parentDoc = DocumentsContract.buildDocumentUriUsingTree(
+                        treeUri, DocumentsContract.getTreeDocumentId(treeUri));
+                folderName = "OpenAmalur-Saves-"
+                        + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+                Uri targetDir = DocumentsContract.createDocument(
+                        activity.getContentResolver(), parentDoc,
+                        DocumentsContract.Document.MIME_TYPE_DIR, folderName);
+                if (targetDir == null)
+                    throw new IOException("Could not create " + folderName + " in the selected folder.");
+                for (int i = 0; i < found.length; i++) {
+                    File file = found[i];
+                    int current = i + 1;
+                    activity.runOnUiThread(() -> progress.setMessage(
+                            "Exporting save " + current + " of " + found.length));
+                    Uri doc = DocumentsContract.createDocument(
+                            activity.getContentResolver(), targetDir,
+                            "application/octet-stream", file.getName());
+                    if (doc == null)
+                        throw new IOException("Could not create " + file.getName() + " in the backup folder.");
+                    copyOut(file, doc);
+                    exported++;
+                }
+            } catch (IOException | SecurityException failure) {
+                error = failure.getMessage();
+                if (error == null) error = "Android could not write to the selected folder.";
+            }
+            final int count = exported;
+            final String destFolder = folderName;
+            final String failure = error;
+            activity.runOnUiThread(() -> {
+                importing = false;
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                progress.dismiss();
+                if (failure != null) {
+                    message("Save export stopped", failure + (count > 0
+                            ? "\n\n" + count + (count == 1 ? " save" : " saves") + " exported before the error."
+                            : ""));
+                } else {
+                    message("Saves exported", count + (count == 1 ? " save" : " saves")
+                            + " backed up to " + destFolder + ".\n\n"
+                            + "To restore them later, open Import / Export Saves → Import from folder / GameNative.");
+                }
+            });
+        }, "save-export").start();
+    }
+
+    private void copyOut(File source, Uri dest) throws IOException {
+        try (InputStream input = new FileInputStream(source);
+             OutputStream output = activity.getContentResolver().openOutputStream(dest)) {
+            if (output == null) throw new IOException("Could not open backup destination for " + source.getName());
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+            output.flush();
+        }
     }
 
     private String displayName(Uri uri) throws IOException {
