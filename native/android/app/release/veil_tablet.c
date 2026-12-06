@@ -25,6 +25,8 @@ static _Atomic int options_visible;
 static _Atomic bool script_navigation;
 static _Atomic bool controller_active;
 static _Atomic bool lock_splash, lock_game, lock_mouse;
+static _Atomic bool modal_open, message_box;
+enum { HUD_STALE_MS = 2000 };
 static _Atomic bool enabled;
 static _Atomic bool sprint_on_stick;
 static bool touch_run, touch_interact;
@@ -167,6 +169,14 @@ HIDDEN int veil_tablet_command(const char *section, const char *key, const char 
         atomic_store(!strcasecmp(key, "VeilLockGame") ? &lock_game : &lock_splash, value[0] == '1');
         return 1;
     }
+    if (!strcasecmp(key, "VeilModal")) {
+        atomic_store(&modal_open, value[0] == '1');
+        return 1;
+    }
+    if (!strcasecmp(key, "VeilMessageBox")) {
+        atomic_store(&message_box, value[0] == '1');
+        return 1;
+    }
     if (!strcasecmp(key, "VeilOptionsScriptInput")) {
         atomic_store(&script_navigation, value[0] == '1');
         return 1;
@@ -182,7 +192,12 @@ HIDDEN int veil_tablet_command(const char *section, const char *key, const char 
             __android_log_print(ANDROID_LOG_INFO, "VeilUpdates", "Title screen %c", previous);
         }
         atomic_store(&title_update, value[0] == '1' ? now_ms() : 0);
-        if (value[0] == '1') atomic_store(&quantity_slider, false);
+        if (value[0] == '1') {
+            atomic_store(&hud_update, 0);
+            atomic_store(&quantity_slider, false);
+            atomic_store(&modal_open, false);
+            atomic_store(&message_box, false);
+        }
         return 1;
     }
     if (!strcasecmp(key, "VeilTabletHud")) {
@@ -394,9 +409,11 @@ JNI_API(mode)(JNIEnv *env, jclass type)
     (void)env;
     (void)type;
     uint64_t now = now_ms();
-    // The original name window handles its own OK, Cancel, and edit-field taps.
+    // Modal prompts (name entry, Dispel Ward splash, Contract Board / message boxes)
+    // handle direct touch taps natively once the gameplay overlay yields.
     if (atomic_load(&name_dialog) || atomic_load(&item_radial) ||
-        atomic_load(&map_open) || atomic_load(&quantity_slider))
+        atomic_load(&map_open) || atomic_load(&quantity_slider) ||
+        atomic_load(&modal_open) || atomic_load(&message_box))
         return 0;
     if (atomic_exchange(&ui_request, 0))
         return 2;
@@ -410,7 +427,7 @@ JNI_API(mode)(JNIEnv *env, jclass type)
         return atomic_load(&enabled) && !atomic_load(&lock_mouse) ? (atomic_load(&lock_game) ? 7 : 8) : 0;
     if (atomic_load(&mash_active) && atomic_load(&enabled))
         return 4;
-    if (now - atomic_load(&hud_update) >= 300)
+    if (now - atomic_load(&hud_update) >= HUD_STALE_MS)
         return 0;
     if (!atomic_load(&enabled)) return 3;
     return atomic_load(&target_active) ? 9 : 1;
@@ -656,8 +673,9 @@ HIDDEN void veil_tablet_death_menu_tap(void)
 
 HIDDEN int veil_tablet_gameplay_active(void)
 {
-    return now_ms() - atomic_load(&hud_update) < 300 &&
+    return now_ms() - atomic_load(&hud_update) < HUD_STALE_MS &&
            !atomic_load(&item_radial) && !atomic_load(&map_open) && !atomic_load(&quantity_slider) &&
+           !atomic_load(&modal_open) && !atomic_load(&message_box) &&
            !atomic_load(&options_visible) && !atomic_load(&tutorial_mode) &&
            !atomic_load(&lock_splash) && !atomic_load(&lock_game);
 }
