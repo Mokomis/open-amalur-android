@@ -359,6 +359,8 @@ public final class VeilActivity extends NativeActivity {
             gameFileActions.importFrom(data.getData());
         } else if (request == SaveImportActions.SELECT_SAVES && result == RESULT_OK && data != null) {
             saveImportActions.importFrom(data);
+        } else if (request == SaveImportActions.SELECT_EXPORT_DIR && result == RESULT_OK && data != null) {
+            saveImportActions.exportTo(data.getData());
         }
     }
 
