@@ -20,7 +20,7 @@ Veil draws visual inspiration from other interfaces, including Edge for Skyrim. 
 
 ## Download and install
 
-**Open Amalur for Android v0.1.38** · [Download the latest APK](https://github.com/Mokomis/open-amalur-android/releases/latest) · [v0.1.38 release notes](https://github.com/Mokomis/open-amalur-android/releases/tag/v0.1.38)
+**Open Amalur for Android v0.1.39** · [Download the latest APK](https://github.com/Mokomis/open-amalur-android/releases/latest) · [v0.1.39 release notes](https://github.com/Mokomis/open-amalur-android/releases/tag/v0.1.39)
 
 Special thanks to **oblivium-beep for the continued help with touch ui testing!**
 
