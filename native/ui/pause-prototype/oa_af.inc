@@ -49,8 +49,9 @@ static int af_is_material(const oa_shader *shader, unsigned slot, oa_view **view
 static void af_poll(void)
 {
     static uint64_t next_poll;
+    static int logged_initial;
     if (g_frame < next_poll) return;
-    next_poll = g_frame + 30;
+    next_poll = g_frame + 180;
     const char *root = getenv("OA_OFFLINE_ROOT");
     if (!root) return;
     char path[4096];
@@ -63,12 +64,16 @@ static void af_poll(void)
         fclose(file);
     }
     if (requested > af_device_limit) requested = 0;
-    if (requested != af_requested) {
+    int changed = (requested != af_requested);
+    if (changed) {
         af_requested = requested;
         ++af_generation;
     }
-    logf_("AF active=%u frame=%llu eligible_bindings=%u native_levels=%#x",
-          af_requested, (unsigned long long)g_frame, af_active_draws, af_stock_mask);
+    if (changed || !logged_initial) {
+        logged_initial = 1;
+        logf_("AF active=%u frame=%llu eligible_bindings=%u native_levels=%#x",
+              af_requested, (unsigned long long)g_frame, af_active_draws, af_stock_mask);
+    }
     af_active_draws = 0;
     af_stock_mask = 0;
 }

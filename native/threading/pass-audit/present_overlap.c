@@ -160,13 +160,22 @@ void oa_present_producer_begin(void)
         rt_event_set(armed_request);
     }
     const uint64_t now = monotonic_ns();
+    bool do_report = false;
+    uint64_t r_started = 0, r_ack = 0, r_rej = 0, r_hidden = 0;
     if (now >= report_after) {
-        rt_log("PRESENT_OVERLAP ns=%llu started=%llu acknowledged=%llu rejected=%llu hidden_ns=%llu",
-            (unsigned long long)now,(unsigned long long)started,(unsigned long long)acknowledged,
-            (unsigned long long)rejected,(unsigned long long)hidden_ns);
-        report_after = now + 250000000u;
+        do_report = true;
+        r_started = started;
+        r_ack = acknowledged;
+        r_rej = rejected;
+        r_hidden = hidden_ns;
+        report_after = now + 5000000000ull;
     }
     pthread_mutex_unlock(&gate);
+    if (do_report) {
+        rt_log("PRESENT_OVERLAP ns=%llu started=%llu acknowledged=%llu rejected=%llu hidden_ns=%llu",
+            (unsigned long long)now,(unsigned long long)r_started,(unsigned long long)r_ack,
+            (unsigned long long)r_rej,(unsigned long long)r_hidden);
+    }
 }
 
 bool oa_present_draw_join(void)
