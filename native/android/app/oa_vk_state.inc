@@ -11,10 +11,10 @@ static void flush_pending_clear(oa_context *c, oa_tex *t) {
     if (!t || (!t->pending_clear_color && !t->pending_clear_depth && !t->pending_clear_stencil))
         return;
     end_rendering(c);
-    barrier_all(g_cur->cmd);
+    transition_tex(g_cur->cmd, t, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
     if (t->pending_clear_color) {
         VkImageSubresourceRange r = {VK_IMAGE_ASPECT_COLOR_BIT, t->pending_clear_level, 1, 0, 1};
-        pvkCmdClearColorImage(g_cur->cmd, t->image, VK_IMAGE_LAYOUT_GENERAL, &t->pending_color_val, 1, &r);
+        pvkCmdClearColorImage(g_cur->cmd, t->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &t->pending_color_val, 1, &r);
         t->pending_clear_color = 0;
     }
     if (t->pending_clear_depth || t->pending_clear_stencil) {
@@ -22,7 +22,7 @@ static void flush_pending_clear(oa_context *c, oa_tex *t) {
         r.aspectMask = (t->pending_clear_depth ? VK_IMAGE_ASPECT_DEPTH_BIT : 0) |
                        ((t->pending_clear_stencil && t->has_stencil) ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
         if (r.aspectMask)
-            pvkCmdClearDepthStencilImage(g_cur->cmd, t->image, VK_IMAGE_LAYOUT_GENERAL, &t->pending_ds_val, 1, &r);
+            pvkCmdClearDepthStencilImage(g_cur->cmd, t->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &t->pending_ds_val, 1, &r);
         t->pending_clear_depth = 0;
         t->pending_clear_stencil = 0;
     }
@@ -111,7 +111,7 @@ static void begin_rendering(oa_context *c) {
     memset(col, 0, sizeof(col));
     for (i = 0; i < 8; i++) {
         col[i].sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-        col[i].imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+        col[i].imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
         col[i].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
         col[i].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
         if (c->rtv[i]) {
@@ -125,15 +125,18 @@ static void begin_rendering(oa_context *c) {
     set_render_regions(c, w, h);
     const int full_area = (c->region_extent.width == w && c->region_extent.height == h);
     for (i = 0; i < n; i++) {
-        if (c->rtv[i] && c->rtv[i]->tex->pending_clear_color) {
+        if (c->rtv[i]) {
             oa_tex *t = c->rtv[i]->tex;
-            if (full_area && t->pending_clear_level == c->rtv[i]->level) {
-                col[i].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-                col[i].clearValue.color = t->pending_color_val;
-                t->pending_clear_color = 0;
-            } else {
-                flush_pending_clear(c, t);
+            if (t->pending_clear_color) {
+                if (full_area && t->pending_clear_level == c->rtv[i]->level) {
+                    col[i].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+                    col[i].clearValue.color = t->pending_color_val;
+                    t->pending_clear_color = 0;
+                } else {
+                    flush_pending_clear(c, t);
+                }
             }
+            transition_tex(g_cur->cmd, t, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
         }
     }
     VkRenderingAttachmentInfo sten;
@@ -142,8 +145,11 @@ static void begin_rendering(oa_context *c) {
            this pass. Don't write it back, or the store races those reads. */
         const uint32_t ro = c->dsv->dsv_flags;
         oa_tex *dt = c->dsv->tex;
+        VkImageLayout dlayout = ((ro & DSV_READ_ONLY_DEPTH) && (!dt->has_stencil || (ro & DSV_READ_ONLY_STENCIL)))
+            ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL
+            : VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
         dep.imageView = c->dsv->view;
-        dep.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+        dep.imageLayout = dlayout;
         dep.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
         sten = dep;
         if (dt->pending_clear_depth || dt->pending_clear_stencil) {
@@ -163,6 +169,7 @@ static void begin_rendering(oa_context *c) {
                 flush_pending_clear(c, dt);
             }
         }
+        transition_tex(g_cur->cmd, dt, dlayout);
         dep.storeOp = (ro & DSV_READ_ONLY_DEPTH) ? VK_ATTACHMENT_STORE_OP_NONE : VK_ATTACHMENT_STORE_OP_STORE;
         sten.storeOp = (ro & DSV_READ_ONLY_STENCIL) ? VK_ATTACHMENT_STORE_OP_NONE : VK_ATTACHMENT_STORE_OP_STORE;
         ri.pDepthAttachment = &dep;

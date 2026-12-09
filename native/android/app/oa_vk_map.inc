@@ -130,9 +130,9 @@ static void upload_region(oa_tex *t, uint32_t sub, const uint8_t *src, uint32_t 
     r.imageExtent.width = w;
     r.imageExtent.height = h;
     r.imageExtent.depth = 1;
-    barrier_all(g_cur->cmd);
-    pvkCmdCopyBufferToImage(g_cur->cmd, buf, t->image, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-    barrier_all(g_cur->cmd);
+    transition_tex(g_cur->cmd, t, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    pvkCmdCopyBufferToImage(g_cur->cmd, buf, t->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &r);
+    transition_tex(g_cur->cmd, t, t->is_depth ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     if (t->region_level && !sub && !dx && !dy && w == t->w && h == t->h)
         set_texture_region(t, OA_RESOLUTION_FULL);
 }
@@ -189,8 +189,14 @@ static void COM c_copy_subresource(oa_context *c, obj *dst, UINT dsub, UINT x, U
         r.extent.width = box ? box[3] - box[0] : mip_dim(s->w, smip);
         r.extent.height = box ? box[4] - box[1] : mip_dim(s->h, smip);
         r.extent.depth = 1;
-        barrier_all(g_cur->cmd);
-        pvkCmdCopyImage(g_cur->cmd, s->image, VK_IMAGE_LAYOUT_GENERAL, d->image, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+        if (s == d) {
+            transition_tex(g_cur->cmd, s, VK_IMAGE_LAYOUT_GENERAL);
+            pvkCmdCopyImage(g_cur->cmd, s->image, VK_IMAGE_LAYOUT_GENERAL, d->image, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+        } else {
+            transition_tex(g_cur->cmd, s, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+            transition_tex(g_cur->cmd, d, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+            pvkCmdCopyImage(g_cur->cmd, s->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, d->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &r);
+        }
         barrier_all(g_cur->cmd);
         if (!dsub && !ssub && !x && !y && !box && d->w == s->w && d->h == s->h)
             set_texture_region(d, s->region_level);

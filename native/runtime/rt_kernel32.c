@@ -1,6 +1,8 @@
 /* HLE of KERNEL32 functions used by the CRT start-up and the game (stdcall; arguments are read
    from the guest stack, the dispatcher pops them). The guest sees Windows XP SP3. */
 #include "rt.h"
+#define OA_SSE_PROFILE_DEFINE
+#include "sse_profile.h"
 
 #include <stdio.h>
 #include <stdlib.h>

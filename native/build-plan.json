@@ -5,7 +5,7 @@
       "source": "@generated/amalur/dispatch_amalur.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -17,7 +17,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -26,7 +29,7 @@
       "source": "@generated/amalur/shard_000.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -38,7 +41,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -47,7 +53,7 @@
       "source": "@generated/amalur/shard_001.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -59,7 +65,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -68,7 +77,7 @@
       "source": "@generated/amalur/shard_002.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -80,7 +89,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -89,7 +101,7 @@
       "source": "@generated/amalur/shard_003.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -101,7 +113,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -110,7 +125,7 @@
       "source": "@generated/amalur/shard_004.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -122,7 +137,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -131,7 +149,7 @@
       "source": "@generated/amalur/shard_005.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -143,7 +161,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -152,7 +173,7 @@
       "source": "@generated/amalur/shard_006.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -164,7 +185,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -173,7 +197,7 @@
       "source": "@generated/amalur/shard_007.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -185,7 +209,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -194,7 +221,7 @@
       "source": "@generated/amalur/shard_008.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -206,7 +233,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -215,7 +245,7 @@
       "source": "@generated/amalur/shard_009.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -227,7 +257,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -236,7 +269,7 @@
       "source": "@generated/amalur/shard_010.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -248,7 +281,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -257,7 +293,7 @@
       "source": "@generated/amalur/shard_011.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -269,7 +305,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -278,7 +317,7 @@
       "source": "@generated/amalur/shard_012.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -290,7 +329,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -299,7 +341,7 @@
       "source": "@generated/amalur/shard_013.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -311,7 +353,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -320,7 +365,7 @@
       "source": "@generated/amalur/shard_014.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -332,7 +377,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -341,7 +389,7 @@
       "source": "@generated/amalur/shard_015.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -353,7 +401,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -362,7 +413,7 @@
       "source": "@generated/amalur/shard_016.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -374,7 +425,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -383,7 +437,7 @@
       "source": "@generated/amalur/shard_017.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -395,7 +449,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -404,7 +461,7 @@
       "source": "@generated/amalur/shard_018.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -416,7 +473,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -425,7 +485,7 @@
       "source": "@generated/amalur/shard_019.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -437,7 +497,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -446,7 +509,7 @@
       "source": "@generated/amalur/shard_020.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -458,7 +521,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -467,7 +533,7 @@
       "source": "@generated/amalur/shard_021.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -479,7 +545,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -488,7 +557,7 @@
       "source": "@generated/amalur/shard_022.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -500,7 +569,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -509,7 +581,7 @@
       "source": "@generated/amalur/shard_023.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -521,7 +593,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -530,7 +605,7 @@
       "source": "@generated/amalur/shard_024.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -542,7 +617,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -551,7 +629,7 @@
       "source": "@generated/amalur/shard_025.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -563,7 +641,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -572,7 +653,7 @@
       "source": "@generated/amalur/shard_026.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -584,7 +665,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -593,7 +677,7 @@
       "source": "@generated/amalur/shard_027.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -605,7 +689,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -614,7 +701,7 @@
       "source": "@generated/amalur/shard_028.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -626,7 +713,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -635,7 +725,7 @@
       "source": "@generated/amalur/shard_029.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -647,7 +737,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -656,7 +749,7 @@
       "source": "@generated/amalur/shard_030.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -668,7 +761,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -677,7 +773,7 @@
       "source": "@generated/amalur/shard_031.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -689,7 +785,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -698,7 +797,7 @@
       "source": "@generated/amalur/shard_032.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -710,7 +809,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -719,7 +821,7 @@
       "source": "@generated/amalur/shard_033.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -731,7 +833,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -740,7 +845,7 @@
       "source": "@generated/amalur/shard_034.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -752,7 +857,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -761,7 +869,7 @@
       "source": "@generated/amalur/shard_035.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -773,7 +881,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -782,7 +893,7 @@
       "source": "@generated/amalur/shard_036.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -794,7 +905,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -803,7 +917,7 @@
       "source": "@generated/amalur/shard_037.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -815,7 +929,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -824,7 +941,7 @@
       "source": "@generated/amalur/shard_038.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -836,7 +953,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -845,7 +965,7 @@
       "source": "@generated/amalur/shard_039.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -857,7 +977,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -866,7 +989,7 @@
       "source": "@generated/amalur/shard_040.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -878,7 +1001,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -887,7 +1013,7 @@
       "source": "@generated/amalur/shard_041.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -899,7 +1025,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -908,7 +1037,7 @@
       "source": "@generated/amalur/shard_042.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -920,7 +1049,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -929,7 +1061,7 @@
       "source": "@generated/amalur/shard_043.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -941,7 +1073,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -950,7 +1085,7 @@
       "source": "@generated/amalur/shard_044.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -962,7 +1097,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -971,7 +1109,7 @@
       "source": "@generated/amalur/shard_045.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -983,7 +1121,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -992,7 +1133,7 @@
       "source": "@generated/amalur/shard_046.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1004,7 +1145,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1013,7 +1157,7 @@
       "source": "@generated/amalur/shard_047.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1025,7 +1169,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1034,7 +1181,7 @@
       "source": "@generated/amalur/shard_048.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1046,7 +1193,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1055,7 +1205,7 @@
       "source": "@generated/amalur/shard_049.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1067,7 +1217,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1076,7 +1229,7 @@
       "source": "@generated/amalur/shard_050.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1088,7 +1241,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1097,7 +1253,7 @@
       "source": "@generated/amalur/shard_051.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1109,7 +1265,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1118,7 +1277,7 @@
       "source": "@generated/amalur/shard_052.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1130,7 +1289,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1139,7 +1301,7 @@
       "source": "@generated/amalur/shard_053.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1151,7 +1313,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1160,7 +1325,7 @@
       "source": "@generated/amalur/shard_054.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1172,7 +1337,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1181,7 +1349,7 @@
       "source": "@generated/amalur/shard_055.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1193,7 +1361,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1202,7 +1373,7 @@
       "source": "@generated/amalur/shard_056.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1214,7 +1385,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1223,7 +1397,7 @@
       "source": "@generated/amalur/shard_057.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1235,7 +1409,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1244,7 +1421,7 @@
       "source": "@generated/amalur/shard_058.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1256,7 +1433,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1265,7 +1445,7 @@
       "source": "@generated/amalur/shard_059.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1277,7 +1457,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1286,7 +1469,7 @@
       "source": "@generated/amalur/shard_060.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1298,7 +1481,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1307,7 +1493,7 @@
       "source": "@generated/amalur/shard_061.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1319,7 +1505,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1328,7 +1517,7 @@
       "source": "@generated/amalur/shard_062.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1340,7 +1529,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -1349,7 +1541,7 @@
       "source": "@generated/amalur/shard_063.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1361,7 +1553,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -1370,7 +1565,7 @@
       "source": "@generated/amalur/shard_064.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1382,7 +1577,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1391,7 +1589,7 @@
       "source": "@generated/amalur/shard_065.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1403,7 +1601,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1412,7 +1613,7 @@
       "source": "@generated/amalur/shard_066.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1424,7 +1625,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1433,7 +1637,7 @@
       "source": "@generated/amalur/shard_067.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1445,7 +1649,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1454,7 +1661,7 @@
       "source": "@generated/amalur/shard_068.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1466,7 +1673,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1475,7 +1685,7 @@
       "source": "@generated/amalur/shard_069.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1487,7 +1697,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1496,7 +1709,7 @@
       "source": "@generated/amalur/shard_070.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1508,7 +1721,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1517,7 +1733,7 @@
       "source": "@generated/amalur/shard_071.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1529,7 +1745,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1538,7 +1757,7 @@
       "source": "@generated/amalur/shard_072.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1550,7 +1769,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1559,7 +1781,7 @@
       "source": "@generated/amalur/shard_073.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1571,7 +1793,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1580,7 +1805,7 @@
       "source": "@generated/amalur/shard_074.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1592,7 +1817,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1601,7 +1829,7 @@
       "source": "@generated/amalur/shard_075.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1613,7 +1841,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1622,7 +1853,7 @@
       "source": "@generated/amalur/shard_076.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1634,7 +1865,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1643,7 +1877,7 @@
       "source": "@generated/amalur/shard_077.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1655,7 +1889,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1664,7 +1901,7 @@
       "source": "@generated/amalur/shard_078.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1676,7 +1913,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1685,7 +1925,7 @@
       "source": "@generated/amalur/shard_079.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1697,7 +1937,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1706,7 +1949,7 @@
       "source": "@generated/amalur/shard_080.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1718,7 +1961,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1727,7 +1973,7 @@
       "source": "@generated/amalur/shard_081.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1739,7 +1985,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1748,7 +1997,7 @@
       "source": "@generated/amalur/shard_082.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1760,7 +2009,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1769,7 +2021,7 @@
       "source": "@generated/amalur/shard_083.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1781,7 +2033,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1790,7 +2045,7 @@
       "source": "@generated/amalur/shard_084.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1802,7 +2057,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1811,7 +2069,7 @@
       "source": "@generated/amalur/shard_085.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1823,7 +2081,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1832,7 +2093,7 @@
       "source": "@generated/amalur/shard_086.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1844,7 +2105,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1853,7 +2117,7 @@
       "source": "@generated/amalur/shard_087.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1865,7 +2129,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1874,7 +2141,7 @@
       "source": "@generated/amalur/shard_088.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1886,7 +2153,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1895,7 +2165,7 @@
       "source": "@generated/amalur/shard_089.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1907,7 +2177,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1916,7 +2189,7 @@
       "source": "@generated/amalur/shard_090.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1928,7 +2201,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1937,7 +2213,7 @@
       "source": "@generated/amalur/shard_091.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1949,7 +2225,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1958,7 +2237,7 @@
       "source": "@generated/amalur/shard_092.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1970,7 +2249,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -1979,7 +2261,7 @@
       "source": "@generated/amalur/shard_093.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -1991,7 +2273,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2000,7 +2285,7 @@
       "source": "@generated/amalur/shard_094.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2012,7 +2297,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2021,7 +2309,7 @@
       "source": "@generated/amalur/shard_095.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2033,7 +2321,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2042,7 +2333,7 @@
       "source": "@generated/amalur/shard_096.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2054,7 +2345,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2063,7 +2357,7 @@
       "source": "@generated/amalur/shard_097.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2075,7 +2369,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2084,7 +2381,7 @@
       "source": "@generated/amalur/shard_098.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2096,7 +2393,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2105,7 +2405,7 @@
       "source": "@generated/amalur/shard_099.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2117,7 +2417,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2126,7 +2429,7 @@
       "source": "@generated/amalur/shard_100.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2138,7 +2441,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2147,7 +2453,7 @@
       "source": "@generated/amalur/shard_101.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2159,7 +2465,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2168,7 +2477,7 @@
       "source": "@generated/amalur/shard_102.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2180,7 +2489,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2189,7 +2501,7 @@
       "source": "@generated/amalur/shard_103.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2201,7 +2513,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2210,7 +2525,7 @@
       "source": "@generated/amalur/shard_104.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2222,7 +2537,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2231,7 +2549,7 @@
       "source": "@generated/amalur/shard_105.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2243,7 +2561,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2252,7 +2573,7 @@
       "source": "@generated/amalur/shard_106.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2264,7 +2585,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2273,7 +2597,7 @@
       "source": "@generated/amalur/shard_107.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2285,7 +2609,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2294,7 +2621,7 @@
       "source": "@generated/amalur/shard_108.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2306,7 +2633,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2315,7 +2645,7 @@
       "source": "@generated/amalur/shard_110.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2327,7 +2657,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2336,7 +2669,7 @@
       "source": "@generated/amalur/shard_111.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2348,7 +2681,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2357,7 +2693,7 @@
       "source": "@generated/amalur/shard_112.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2369,7 +2705,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2378,7 +2717,7 @@
       "source": "@generated/amalur/shard_113.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2390,7 +2729,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2399,7 +2741,7 @@
       "source": "@generated/amalur/shard_114.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2411,7 +2753,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2420,7 +2765,7 @@
       "source": "@generated/amalur/shard_115.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2432,7 +2777,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2441,7 +2789,7 @@
       "source": "@generated/amalur/shard_116.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2453,7 +2801,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2462,7 +2813,7 @@
       "source": "@generated/amalur/shard_117.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2476,7 +2827,10 @@
         "-I",
         "native/.",
         "-I",
-        "native/threading/pass-audit"
+        "native/threading/pass-audit",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -2485,7 +2839,7 @@
       "source": "@generated/amalur/shard_118.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2497,7 +2851,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2506,7 +2863,7 @@
       "source": "@generated/amalur/shard_119.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2518,7 +2875,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2527,7 +2887,7 @@
       "source": "@generated/amalur/shard_120.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2539,7 +2899,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2548,7 +2911,7 @@
       "source": "@generated/amalur/shard_121.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2560,7 +2923,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2569,7 +2935,7 @@
       "source": "@generated/amalur/shard_122.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2581,7 +2947,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2590,7 +2959,7 @@
       "source": "@generated/amalur/shard_123.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2602,7 +2971,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2611,7 +2983,7 @@
       "source": "@generated/amalur/shard_124.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2623,7 +2995,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2632,7 +3007,7 @@
       "source": "@generated/amalur/shard_125.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2644,7 +3019,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2653,7 +3031,7 @@
       "source": "@generated/amalur/shard_126.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2665,7 +3043,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -2674,7 +3055,7 @@
       "source": "@generated/amalur/shard_127.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2686,7 +3067,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2695,7 +3079,7 @@
       "source": "@generated/amalur/shard_128.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2707,7 +3091,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2716,7 +3103,7 @@
       "source": "@generated/amalur/shard_129.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2728,7 +3115,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2737,7 +3127,7 @@
       "source": "@generated/amalur/shard_130.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2749,7 +3139,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2758,7 +3151,7 @@
       "source": "@generated/amalur/shard_131.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2770,7 +3163,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2779,7 +3175,7 @@
       "source": "@generated/amalur/shard_132.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2791,7 +3187,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2800,7 +3199,7 @@
       "source": "@generated/amalur/shard_133.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2812,7 +3211,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2821,7 +3223,7 @@
       "source": "@generated/amalur/shard_134.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2833,7 +3235,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -2842,7 +3247,7 @@
       "source": "@generated/amalur/shard_135.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2854,7 +3259,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2863,7 +3271,7 @@
       "source": "@generated/amalur/shard_136.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2875,7 +3283,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2884,7 +3295,7 @@
       "source": "@generated/amalur/shard_137.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2896,7 +3307,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -2917,7 +3331,8 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": true
     },
@@ -2938,7 +3353,8 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": true
     },
@@ -2947,7 +3363,7 @@
       "source": "@generated/amalur/shard_140.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -2959,7 +3375,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3007,7 +3426,8 @@
         "-I",
         "native/threading/worker-budget",
         "-I",
-        "native/threading/math-rcpc/integration"
+        "native/threading/math-rcpc/integration",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": false
     },
@@ -3051,7 +3471,8 @@
         "-I",
         "native/threading/rcpc-loop/integration",
         "-I",
-        "native/threading/worker-budget"
+        "native/threading/worker-budget",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": false
     },
@@ -3060,7 +3481,7 @@
       "source": "@generated/amalur/shard_144.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3072,7 +3493,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3081,7 +3505,7 @@
       "source": "@generated/amalur/shard_145.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3093,7 +3517,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3102,7 +3529,7 @@
       "source": "@generated/amalur/shard_146.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3135,7 +3562,10 @@
         "-I",
         "native/threading/vis-prepass",
         "-I",
-        "native/threading/rcpc-loop/integration"
+        "native/threading/rcpc-loop/integration",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -3144,7 +3574,7 @@
       "source": "@generated/amalur/shard_147.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3156,7 +3586,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3165,7 +3598,7 @@
       "source": "@generated/amalur/shard_148.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3179,7 +3612,10 @@
         "-I",
         "native/.",
         "-I",
-        "native/threading/pass-audit"
+        "native/threading/pass-audit",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -3188,7 +3624,7 @@
       "source": "@generated/amalur/shard_149.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3200,7 +3636,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3221,7 +3660,8 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": true
     },
@@ -3230,7 +3670,7 @@
       "source": "@generated/amalur/shard_151.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3242,7 +3682,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -3263,7 +3706,8 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": true
     },
@@ -3272,7 +3716,7 @@
       "source": "@generated/amalur/shard_154.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3286,7 +3730,10 @@
         "-I",
         "native/.",
         "-I",
-        "native/threading/pass-audit"
+        "native/threading/pass-audit",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -3295,7 +3742,7 @@
       "source": "@generated/amalur/shard_155.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3307,7 +3754,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3316,7 +3766,7 @@
       "source": "@generated/amalur/shard_156.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3328,7 +3778,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3337,7 +3790,7 @@
       "source": "@generated/amalur/shard_157.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3349,7 +3802,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3358,7 +3814,7 @@
       "source": "@generated/amalur/shard_158.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3370,7 +3826,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3379,7 +3838,7 @@
       "source": "@generated/amalur/shard_159.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3391,7 +3850,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3400,7 +3862,7 @@
       "source": "@generated/amalur/shard_160.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3412,7 +3874,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3421,7 +3886,7 @@
       "source": "@generated/amalur/shard_161.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3433,7 +3898,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3442,7 +3910,7 @@
       "source": "@generated/amalur/shard_162.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3454,7 +3922,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3463,7 +3934,7 @@
       "source": "@generated/amalur/shard_163.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3475,7 +3946,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3484,7 +3958,7 @@
       "source": "@generated/amalur/shard_164.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3496,7 +3970,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3505,7 +3982,7 @@
       "source": "@generated/amalur/shard_165.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3517,7 +3994,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3526,7 +4006,7 @@
       "source": "@generated/amalur/shard_166.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3538,7 +4018,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3547,7 +4030,7 @@
       "source": "@generated/amalur/shard_167.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3559,7 +4042,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3568,7 +4054,7 @@
       "source": "@generated/amalur/shard_168.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3580,7 +4066,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3589,7 +4078,7 @@
       "source": "@generated/amalur/shard_169.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3601,7 +4090,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3610,7 +4102,7 @@
       "source": "@generated/amalur/shard_170.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3622,7 +4114,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3631,7 +4126,7 @@
       "source": "@generated/amalur/shard_171.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3643,7 +4138,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3652,7 +4150,7 @@
       "source": "@generated/amalur/shard_172.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3664,7 +4162,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3673,7 +4174,7 @@
       "source": "@generated/amalur/shard_173.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3685,7 +4186,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3694,7 +4198,7 @@
       "source": "@generated/amalur/shard_174.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3706,7 +4210,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3715,7 +4222,7 @@
       "source": "@generated/amalur/shard_175.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3727,7 +4234,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3736,7 +4246,7 @@
       "source": "@generated/amalur/shard_176.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3748,7 +4258,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3757,7 +4270,7 @@
       "source": "@generated/amalur/shard_177.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3769,7 +4282,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3778,7 +4294,7 @@
       "source": "@generated/amalur/shard_178.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3790,7 +4306,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3799,7 +4318,7 @@
       "source": "@generated/amalur/shard_179.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3811,7 +4330,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3820,7 +4342,7 @@
       "source": "@generated/amalur/shard_180.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3832,7 +4354,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3841,7 +4366,7 @@
       "source": "@generated/amalur/shard_181.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3853,7 +4378,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3862,7 +4390,7 @@
       "source": "@generated/amalur/shard_182.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3874,7 +4402,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3883,7 +4414,7 @@
       "source": "@generated/amalur/shard_183.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3895,7 +4426,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3916,7 +4450,8 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": true
     },
@@ -3925,7 +4460,7 @@
       "source": "@generated/amalur/shard_185.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3937,7 +4472,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3958,7 +4496,8 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": true
     },
@@ -3967,7 +4506,7 @@
       "source": "@generated/amalur/shard_187.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -3979,7 +4518,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -3988,7 +4530,7 @@
       "source": "@generated/amalur/shard_188.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4000,7 +4542,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4009,7 +4554,7 @@
       "source": "@generated/amalur/shard_189.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4021,7 +4566,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4030,7 +4578,7 @@
       "source": "@generated/amalur/shard_190.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4042,7 +4590,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4051,7 +4602,7 @@
       "source": "@generated/amalur/shard_191.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4063,7 +4614,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4072,7 +4626,7 @@
       "source": "@generated/amalur/shard_192.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4084,7 +4638,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4105,7 +4662,8 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": true
     },
@@ -4114,7 +4672,7 @@
       "source": "@generated/amalur/shard_194.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4126,7 +4684,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4135,7 +4696,7 @@
       "source": "@generated/amalur/shard_195.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4147,7 +4708,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4156,7 +4720,7 @@
       "source": "@generated/amalur/shard_196.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4168,7 +4732,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4177,7 +4744,7 @@
       "source": "@generated/amalur/shard_197.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4189,7 +4756,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4198,7 +4768,7 @@
       "source": "@generated/amalur/shard_198.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4210,7 +4780,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4219,7 +4792,7 @@
       "source": "@generated/amalur/shard_199.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4231,7 +4804,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4240,7 +4816,7 @@
       "source": "@generated/amalur/shard_200.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4252,7 +4828,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4261,7 +4840,7 @@
       "source": "@generated/amalur/shard_201.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4273,7 +4852,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4282,7 +4864,7 @@
       "source": "@generated/amalur/shard_202.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4294,7 +4876,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4303,7 +4888,7 @@
       "source": "@generated/amalur/shard_203.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4315,7 +4900,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4324,7 +4912,7 @@
       "source": "@generated/amalur/shard_204.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4336,7 +4924,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4357,7 +4948,8 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": true
     },
@@ -4366,7 +4958,7 @@
       "source": "@generated/amalur/shard_206.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4378,7 +4970,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4387,7 +4982,7 @@
       "source": "@generated/amalur/shard_207.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4401,7 +4996,10 @@
         "-I",
         "native/.",
         "-I",
-        "native/threading/pak-tokens/integration"
+        "native/threading/pak-tokens/integration",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -4410,7 +5008,7 @@
       "source": "@generated/amalur/shard_208.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4422,7 +5020,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4431,7 +5032,7 @@
       "source": "@generated/amalur/shard_209.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4443,7 +5044,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4452,7 +5056,7 @@
       "source": "@generated/amalur/shard_210.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4466,7 +5070,10 @@
         "-I",
         "native/.",
         "-I",
-        "native/threading/pass-audit"
+        "native/threading/pass-audit",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -4475,7 +5082,7 @@
       "source": "@generated/amalur/shard_211.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4487,7 +5094,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4496,7 +5106,7 @@
       "source": "@generated/amalur/shard_212.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4508,7 +5118,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4517,7 +5130,7 @@
       "source": "@generated/amalur/shard_213.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4529,7 +5142,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4538,7 +5154,7 @@
       "source": "@generated/amalur/shard_214.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4550,7 +5166,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4559,7 +5178,7 @@
       "source": "@generated/amalur/shard_215.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4571,7 +5190,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4580,7 +5202,7 @@
       "source": "@generated/amalur/shard_216.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4592,7 +5214,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4601,7 +5226,7 @@
       "source": "@generated/amalur/shard_217.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4613,7 +5238,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4622,7 +5250,7 @@
       "source": "@generated/amalur/shard_218.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4634,7 +5262,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4643,7 +5274,7 @@
       "source": "@generated/amalur/shard_219.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4655,7 +5286,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4664,7 +5298,7 @@
       "source": "@generated/amalur/shard_220.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4676,7 +5310,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4685,7 +5322,7 @@
       "source": "@generated/amalur/shard_221.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4697,7 +5334,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4706,7 +5346,7 @@
       "source": "@generated/amalur/shard_222.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4718,7 +5358,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4727,7 +5370,7 @@
       "source": "@generated/amalur/shard_223.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4739,7 +5382,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4748,7 +5394,7 @@
       "source": "@generated/amalur/shard_224.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4760,7 +5406,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4769,7 +5418,7 @@
       "source": "@generated/amalur/shard_225.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4781,7 +5430,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4790,7 +5442,7 @@
       "source": "@generated/amalur/shard_226.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4802,7 +5454,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4811,7 +5466,7 @@
       "source": "@generated/amalur/shard_227.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4823,7 +5478,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4832,7 +5490,7 @@
       "source": "@generated/amalur/shard_228.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4844,7 +5502,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4853,7 +5514,7 @@
       "source": "@generated/amalur/shard_229.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4865,7 +5526,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4874,7 +5538,7 @@
       "source": "@generated/amalur/shard_230.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4886,7 +5550,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4895,7 +5562,7 @@
       "source": "@generated/amalur/shard_231.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4907,7 +5574,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4943,7 +5613,10 @@
         "-DFAUDIO_DISABLE_DEBUGCONFIGURATION",
         "-I",
         "native/third-party/FAudio-0c423758/include",
-        "-march=armv8-a"
+        "-march=armv8.2-a+rcpc",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -4952,7 +5625,7 @@
       "source": "@generated/amalur/shard_233.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4964,7 +5637,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4973,7 +5649,7 @@
       "source": "@generated/amalur/shard_234.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -4985,7 +5661,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -4994,7 +5673,7 @@
       "source": "@generated/amalur/shard_235.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5006,7 +5685,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5015,7 +5697,7 @@
       "source": "@generated/amalur/shard_236.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5027,7 +5709,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5036,7 +5721,7 @@
       "source": "@generated/amalur/shard_237.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5048,7 +5733,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5057,7 +5745,7 @@
       "source": "@generated/amalur/shard_238.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5069,7 +5757,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5078,7 +5769,7 @@
       "source": "@generated/amalur/shard_239.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5090,7 +5781,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5099,7 +5793,7 @@
       "source": "@generated/amalur/shard_240.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5111,7 +5805,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5120,7 +5817,7 @@
       "source": "@generated/amalur/shard_241.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5132,7 +5829,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5141,7 +5841,7 @@
       "source": "@generated/amalur/shard_242.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5153,7 +5853,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5162,7 +5865,7 @@
       "source": "@generated/amalur/shard_243.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5174,7 +5877,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5183,7 +5889,7 @@
       "source": "@generated/amalur/shard_244.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5195,7 +5901,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5204,7 +5913,7 @@
       "source": "@generated/amalur/shard_245.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5216,7 +5925,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5225,7 +5937,7 @@
       "source": "@generated/amalur/shard_246.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5237,7 +5949,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5246,7 +5961,7 @@
       "source": "@generated/amalur/shard_247.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5258,7 +5973,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5267,7 +5985,7 @@
       "source": "@generated/amalur/shard_248.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5279,7 +5997,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5288,7 +6009,7 @@
       "source": "@generated/amalur/shard_249.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5300,7 +6021,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5309,7 +6033,7 @@
       "source": "@generated/amalur/shard_250.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5321,7 +6045,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5330,7 +6057,7 @@
       "source": "@generated/amalur/shard_251.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5342,7 +6069,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5351,7 +6081,7 @@
       "source": "@generated/amalur/shard_252.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5363,7 +6093,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5372,7 +6105,7 @@
       "source": "@generated/amalur/shard_253.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5384,7 +6117,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5393,7 +6129,7 @@
       "source": "@generated/amalur/shard_254.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5405,7 +6141,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5414,7 +6153,7 @@
       "source": "@generated/bink/shard_000.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5426,7 +6165,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5435,7 +6177,7 @@
       "source": "@generated/bink/shard_001.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5449,7 +6191,10 @@
         "-I",
         "native/.",
         "-I",
-        "native/threading/load-video-audio/integration"
+        "native/threading/load-video-audio/integration",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -5458,7 +6203,7 @@
       "source": "@generated/bink/shard_002.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5470,7 +6215,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5479,7 +6227,7 @@
       "source": "@generated/bink/shard_003.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5491,7 +6239,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5500,7 +6251,7 @@
       "source": "@generated/bink/dispatch_bink.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -5512,7 +6263,10 @@
         "-I",
         "native/runtime",
         "-I",
-        "native/."
+        "native/.",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": true
     },
@@ -5742,7 +6496,7 @@
         "-O2",
         "-g0",
         "-fwrapv",
-        "-ffp-contract=off",
+        "-ffp-contract=fast",
         "-fno-strict-aliasing",
         "-DOA_X86_APPROX_PROFILE",
         "-DOA_BUILD_PROFILE=\"O3P-SURFACE\"",
@@ -6000,7 +6754,7 @@
       "source": "@generated/amalur/shard_141.c",
       "flags": [
         "--target=aarch64-linux-android29",
-        "-march=armv8-a",
+        "-march=armv8.2-a+rcpc",
         "-fPIC",
         "-fno-emulated-tls",
         "-O2",
@@ -6027,7 +6781,10 @@
         "-I",
         "native/third-party/FAudio-0c423758/include",
         "-I",
-        "native/obj-O2Y/faudio"
+        "native/obj-O2Y/faudio",
+        "-fvisibility=hidden",
+        "-fno-semantic-interposition",
+        "-DX86_FLOAT_PLAIN=1"
       ],
       "inline": false
     },
@@ -6063,7 +6820,8 @@
         "-I",
         "native/third-party/FAudio-0c423758/include",
         "-I",
-        "native/obj-O2Y/faudio"
+        "native/obj-O2Y/faudio",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": false
     },
@@ -6099,7 +6857,8 @@
         "-I",
         "native/third-party/FAudio-0c423758/include",
         "-I",
-        "native/obj-O2Y/faudio"
+        "native/obj-O2Y/faudio",
+        "-DOA_SSE_PROFILE_STATIC"
       ],
       "inline": false
     },
@@ -6466,7 +7225,7 @@
         "-O2",
         "-g0",
         "-fwrapv",
-        "-ffp-contract=off",
+        "-ffp-contract=fast",
         "-fno-strict-aliasing",
         "-DOA_X86_APPROX_PROFILE",
         "-DOA_BUILD_PROFILE=\"O2Y\"",

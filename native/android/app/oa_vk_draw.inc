@@ -20,8 +20,8 @@ typedef struct {
 } desc_build;
 
 /* Descriptor sets, reused whenever a draw needs the same textures, samplers and buffers. Constant buffer positions are dynamic offsets. */
-#define DESC_TABLE (1u << 16)
-#define DESC_POOL_SETS 16384u
+#define DESC_TABLE (1u << 17)
+#define DESC_POOL_SETS 32768u
 typedef struct { uint32_t hash, nkey; uint64_t *key; VkDescriptorSet set; } desc_entry;
 static desc_entry *g_desc;
 static uint32_t g_desc_n;
@@ -241,7 +241,10 @@ static void write_stage(desc_build *d, const oa_shader_info *i, oa_buffer **cbs,
                 v = want == 6 ? g_nullcube : want == 5 ? g_null3d : g_null2d;
             }
         }
-        *g = (VkDescriptorImageInfo){.imageView = v->view, .imageLayout = VK_IMAGE_LAYOUT_GENERAL};
+        VkImageLayout srv_layout = (v->tex && v->tex->is_depth)
+            ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL
+            : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        *g = (VkDescriptorImageInfo){.imageView = v->view, .imageLayout = srv_layout};
         if (eager)
             add_descriptor_write(d, i->binding_base + OA_BIND_TEXTURE + s,
                                  VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, NULL, g);
@@ -336,8 +339,22 @@ static void flush_srv_pending_clears(oa_context *c, const oa_shader *shader, oa_
     if (!shader) return;
     for (uint32_t mask = shader->info.texture_mask; mask; mask &= mask - 1) {
         oa_view *v = views[__builtin_ctz(mask)];
-        if (v && v->tex && (v->tex->pending_clear_color || v->tex->pending_clear_depth || v->tex->pending_clear_stencil))
-            flush_pending_clear(c, v->tex);
+        if (!v || !v->tex || !v->tex->image) continue;
+        oa_tex *t = v->tex;
+        if (t->pending_clear_color || t->pending_clear_depth || t->pending_clear_stencil)
+            flush_pending_clear(c, t);
+        VkImageLayout want = t->is_depth
+            ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL
+            : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        if (t->layout != want) {
+            int bound_rt = 0;
+            for (uint32_t j = 0; j < 8; ++j)
+                if (c->rtv[j] && c->rtv[j]->tex == t) { bound_rt = 1; break; }
+            if (!bound_rt) {
+                end_rendering(c);
+                transition_tex(g_cur->cmd, t, want);
+            }
+        }
     }
 }
 

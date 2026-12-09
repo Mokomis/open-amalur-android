@@ -111,11 +111,12 @@ static void control_read(void){
  if(vis_file){int requested;if(fscanf(vis_file,"%d",&requested)==1&&requested>=0&&requested<=2)vis_workers=(unsigned)requested;fclose(vis_file);}
  oa_visibility_prepass_set_workers(vis_workers);
  oa_visibility_prepass_control(switch_on(visibility_prepass_control_path),access(visibility_prepass_validate_path,F_OK)==0);
- int sync_mode=engine_speedups||access(sync_control,F_OK)==0;
+ int sync_mode=engine_speedups?3:(access(sync_control,F_OK)==0);
  FILE *sync_file=fopen(sync_mode_control,"r");
  if(sync_file){int requested;if(fscanf(sync_file,"%d",&requested)==1 && requested>=0 && requested<=3)sync_mode=requested;fclose(sync_file);}
  oa_sync_set_mode(sync_mode);
- oa_sync_set_wake_one(switch_on(semaphore_wake_one_control));
+ oa_sync_set_wake_one(engine_speedups||switch_on(semaphore_wake_one_control));
+ oa_present_mode(switch_on(overlap_control));
  oa_rcpc_copy_set_mode(switch_on(rcpc_copy_control_path));
  oa_rcpc_loop_set_mode(switch_on(rcpc_loop_control_path));
  oa_rcpc_copy_capture_poll(access(rcpc_copy_capture_path,F_OK)==0,"rcpc-copy-capture.json");
@@ -169,14 +170,9 @@ OA_BUILD_PROFILE
 #endif
 );}
 void oa_perf_frame(uint64_t draws,unsigned width,unsigned height){uint64_t now=ns(CLOCK_MONOTONIC),cpu=ns(CLOCK_THREAD_CPUTIME_ID);total_frames++;
- static uint64_t last_overlap_poll;
- if (now-last_overlap_poll>=250000000u) {
-     last_overlap_poll=now;
-     oa_present_mode(switch_on(overlap_control));
- }
  if(!previous){previous=last_report=now;previous_cpu=cpu;draw_previous=draws;return;}
  double dt=(now-previous)*1e-6;previous=now;cpu_sum+=(cpu-previous_cpu)*1e-6;previous_cpu=cpu;if(count<8192)intervals[count++]=dt;frame++;
- if(now-last_report<5000000000ull)return;
+ if(now-last_report<30000000000ull)return;
  uint64_t rn=__atomic_load_n(&oa_rpc_total_ns,__ATOMIC_RELAXED),rc=__atomic_load_n(&oa_rpc_total_calls,__ATOMIC_RELAXED);
  double elapsed=(now-last_report)*1e-9;double ordered[8192];memcpy(ordered,intervals,count*sizeof(double));qsort(ordered,count,sizeof(double),order);
  if(metrics){fprintf(metrics,"{\"monotonic_ns\":%llu,\"total_frames\":%llu,\"frames\":%llu,\"seconds\":%.6f,\"fps\":%.3f,\"fps_kind\":\"render_submit_loop\",\"p50_ms\":%.3f,\"p95_ms\":%.3f,\"render_thread_cpu_ms_per_frame\":%.3f,\"rpc_ms_per_frame\":%.3f,\"rpc_calls_per_frame\":%.3f,\"draws_per_frame\":%.1f,\"width\":%u,\"height\":%u,\"fast_mapping\":%d,\"fast_map_registry\":%d,\"fast_draw\":%d,\"direct_upload\":%d,\"fast_pass_batch\":%d,\"fast_handwritten_draw\":%d,\"fast_engine_cores\":%d,\"sync_mode\":%d,\"semaphore_wake_one\":%d,\"rcpc_copy\":%d,\"rcpc_copy_seen\":%d,\"draw_math_rcpc\":%d,\"draw_math_rcpc_seen\":%u,\"math_loop_rcpc\":%d,\"math_loop_rcpc_seen\":%u,\"rcpc_loop\":%d,\"rcpc_loop_seen\":%d,\"visibility_prepass\":%d,\"visibility_prepass_workers\":%u,\"visibility_prepass_seen\":%d,\"visibility_prepass_batches\":%llu,\"visibility_prepass_shapes\":%llu,\"visibility_prepass_helper_shapes\":%llu,\"visibility_prepass_validated\":%llu,\"visibility_prepass_mismatches\":%llu,\"adpf\":%d,\"adpf_target_ns\":16666667,\"adpf_sessions\":%u,\"adpf_draw_reports\":%llu,\"adpf_sim_reports\":%llu,\"diagnostics\":%d,\"build\":\"%s\"}\n",(unsigned long long)now,(unsigned long long)total_frames,(unsigned long long)frame,elapsed,frame/elapsed,ordered[count/2],ordered[(count-1)*95/100],cpu_sum/frame,(rn-rpc_previous)*1e-6/frame,(rc-rpc_calls_previous)/(double)frame,(draws-draw_previous)/(double)frame,width,height,__atomic_load_n(&oa_fast_mapping,__ATOMIC_RELAXED),__atomic_load_n(&oa_fast_map_registry,__ATOMIC_RELAXED),__atomic_load_n(&oa_fast_draw_preparation,__ATOMIC_RELAXED),__atomic_load_n(&oa_direct_constant_upload,__ATOMIC_RELAXED),__atomic_load_n(&oa_fast_pass_batches,__ATOMIC_RELAXED),__atomic_load_n(&oa_fast_handwritten_draw,__ATOMIC_RELAXED),__atomic_load_n(&oa_fast_engine_cores,__ATOMIC_RELAXED),oa_sync_get_mode(),oa_sync_get_wake_one(),oa_rcpc_copy_get_mode(),oa_rcpc_copy_get_seen(),oa_draw_rcpc_get_mode(),oa_draw_rcpc_get_seen(),oa_math_rcpc_get_mode(),oa_math_rcpc_get_seen(),oa_rcpc_loop_get_mode(),oa_rcpc_loop_get_seen(),oa_visibility_prepass_mode(),oa_visibility_prepass_workers(),oa_visibility_prepass_seen(),(unsigned long long)oa_visibility_prepass_batches(),(unsigned long long)oa_visibility_prepass_shapes(),(unsigned long long)oa_visibility_prepass_helper_shapes(),(unsigned long long)oa_visibility_prepass_validated(),(unsigned long long)oa_visibility_prepass_mismatches(),veil_cpu_performance_hints_enabled(),__atomic_load_n(&oa_adpf_active_mask,__ATOMIC_RELAXED),(unsigned long long)__atomic_load_n(&oa_adpf_reports[0],__ATOMIC_RELAXED),(unsigned long long)__atomic_load_n(&oa_adpf_reports[1],__ATOMIC_RELAXED),__atomic_load_n(&oa_diagnostics_enabled,__ATOMIC_RELAXED),
@@ -191,4 +187,4 @@ OA_BUILD_PROFILE
  oa_upload_report();
  oa_batch_report();
  oa_handwritten_draw_report();
- last_report=now;frame=0;count=0;cpu_sum=0;rpc_previous=rn;rpc_calls_previous=rc;draw_previous=draws;control_read();}
+ last_report=now;frame=0;count=0;cpu_sum=0;rpc_previous=rn;rpc_calls_previous=rc;draw_previous=draws;}

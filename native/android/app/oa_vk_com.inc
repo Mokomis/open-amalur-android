@@ -40,6 +40,7 @@ typedef struct {
     uint32_t desc[11];
     uint32_t w, h, depth, mips, layers, fmt, type3d;
     VkFormat vkfmt;
+    VkImageLayout layout;
     VkImage image;
     VkDeviceMemory mem;
     int is_depth, has_stencil, block, bytes;
