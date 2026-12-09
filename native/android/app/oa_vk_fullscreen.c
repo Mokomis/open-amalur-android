@@ -156,6 +156,9 @@ static void destroy_obj(obj *o) {
     }
     case K_VS: case K_PS: {
         oa_shader *shader = (oa_shader *)o;
+        if (shader->module) pvkDestroyShaderModule(g_dev, shader->module, NULL);
+        if (shader->region_module) pvkDestroyShaderModule(g_dev, shader->region_module, NULL);
+        free(shader->dxbc_copy);
         if (shader->recipe_code) {
             free(shader->recipe_code);
             __atomic_fetch_sub(&captured_shader_bytes, shader->recipe_bytes, __ATOMIC_RELAXED);

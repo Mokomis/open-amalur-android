@@ -391,16 +391,44 @@ __attribute__((visibility("hidden"))) void veil_intro_cart_camera(int active)
               depth, sprite);
 }
 
+static VkShaderModule shader_module_for(oa_shader *s, int use_regions) {
+    if (!use_regions) return s->module;
+    if (s->region_module) return s->region_module;
+    if (!s->dxbc_copy || !s->dxbc_size) return s->module;
+    oa_shader_info tmp_info;
+    uint32_t *spv = NULL;
+    size_t words = 0;
+    char err[200];
+    if (!oa_dxbc_translate_regions(s->dxbc_copy, s->dxbc_size, &tmp_info, &spv, &words, err, sizeof(err))) {
+        logf_("region shader translate failed: %s", err);
+        return s->module;
+    }
+    VkShaderModuleCreateInfo ci = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
+    ci.codeSize = words * 4;
+    ci.pCode = spv;
+    if (pvkCreateShaderModule(g_dev, &ci, NULL, &s->region_module)) {
+        logf_("region shader module failed");
+        s->region_module = VK_NULL_HANDLE;
+    }
+    free(spv);
+    return s->region_module ? s->region_module : s->module;
+}
+
 static HRESULT create_shader(const void *code, SIZE_T size, oa_shader **out, int kind) {
     oa_shader *s = (oa_shader *)new_obj(sizeof(oa_shader), kind);
     uint32_t *spv = NULL;
     size_t words = 0;
     char err[200];
     VkShaderModuleCreateInfo ci = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
-    if (!oa_dxbc_translate_regions(code, size, &s->info, &spv, &words, err, sizeof(err))) {
+    if (!oa_dxbc_translate(code, size, &s->info, &spv, &words, err, sizeof(err))) {
         logf_("shader translate failed: %s", err);
         free(s);
         return E_FAIL_;
+    }
+    s->dxbc_copy = malloc(size);
+    if (s->dxbc_copy) {
+        memcpy(s->dxbc_copy, code, size);
+        s->dxbc_size = (uint32_t)size;
     }
     if (kind == K_PS && s->info.sampler_mask && s->info.texture_mask)
         af_get_texture_pairs(s, spv, words);

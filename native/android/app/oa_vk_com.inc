@@ -49,6 +49,12 @@ typedef struct {
     int is_backbuffer;
     unsigned region_level;
     VkImageView hdr_view;
+    int pending_clear_color;
+    int pending_clear_depth;
+    int pending_clear_stencil;
+    uint32_t pending_clear_level;
+    VkClearColorValue pending_color_val;
+    VkClearDepthStencilValue pending_ds_val;
 } oa_tex;
 
 typedef struct {
@@ -75,6 +81,9 @@ typedef struct {
 typedef struct {
     obj o;
     VkShaderModule module;
+    VkShaderModule region_module;
+    uint8_t *dxbc_copy;
+    uint32_t dxbc_size;
     oa_shader_info info;
     uint64_t recipe_id;
     uint64_t recipe_interface_id;
@@ -118,6 +127,7 @@ typedef struct {
     VkExtent2D region_extent;
     uint64_t region_bindings_epoch, region_material_epoch;
     oa_dxbc_render_regions region_state, pushed_regions;
+    int last_use_regions;
     int regions_pushed;
     float blend_factor[4];
     uint32_t topology;
@@ -187,6 +197,7 @@ struct oa_chain {
 static uint32_t region_ceiling_width, region_ceiling_height;
 static unsigned render_region_level;
 static uint64_t render_regions_epoch;
+static int shader_uses_regions(void) { return render_region_level != OA_RESOLUTION_FULL || render_regions_epoch != 0; }
 static unsigned render_scaled_passes;
 static int short_render_waits;
 static int prepare_shader_variants, record_shader_variants;

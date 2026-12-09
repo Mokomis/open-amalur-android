@@ -129,7 +129,7 @@ static int init_vulkan(void) {
     pvkGetPhysicalDeviceQueueFamilyProperties(g_phys, &n, qf);
     for (i = 0; i < n; i++)
         if (qf[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) { g_qfam = i; break; }
-    short_render_waits = renderer_option("veil-short-render-waits", 0);
+    short_render_waits = renderer_option("veil-short-render-waits", 1);
     prepare_shader_variants = renderer_option("veil-shader-preparation", 1);
     record_shader_variants = renderer_option("veil-record-shaders", 1);
     logf_("RENDER_WAITS short=%d", short_render_waits);

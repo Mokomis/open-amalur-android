@@ -146,6 +146,7 @@ void rt_handle_close(uint32_t h);
 /* --- host file system (UTF-8 paths) --- */
 int host_open(const char *path, int write, int create, int truncate); /* fd or -1 */
 int64_t host_read(int fd, void *buf, uint32_t n);
+int64_t host_pread(int fd, void *buf, uint32_t n, int64_t off);
 int64_t host_write(int fd, const void *buf, uint32_t n);
 int64_t host_seek(int fd, int64_t off, int whence);  /* 0 set, 1 cur, 2 end */
 int host_truncate(int fd, int64_t size);

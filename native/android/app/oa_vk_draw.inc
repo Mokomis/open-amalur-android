@@ -295,6 +295,7 @@ static VkPipeline draw_pipeline(oa_context *c, int fast) {
     for (uint32_t i = 0; i < 8; ++i)
         k.rt[i] = c->rtv[i] ? c->rtv[i]->format : VK_FORMAT_UNDEFINED;
     k.ds = c->dsv ? c->dsv->format : VK_FORMAT_UNDEFINED;
+    k.use_regions = (uint32_t)shader_uses_regions();
     VkPipeline p = get_pipeline(c, &k, fast);
     c->pipeline_inputs_dirty = !p;
     return p;
@@ -315,6 +316,7 @@ static void texture_regions(const oa_shader *shader, oa_view *const *views, uint
 
 static void push_render_regions(oa_context *c, VkCommandBuffer cmd, VkPipelineLayout layout)
 {
+    if (!shader_uses_regions()) return;
     if (render_regions_epoch && (c->region_bindings_epoch != render_regions_epoch ||
                                  c->region_material_epoch != c->material_epoch)) {
         texture_regions(c->vs, c->vs_srv, c->region_state.vertex_regions);
@@ -330,6 +332,15 @@ static void push_render_regions(oa_context *c, VkCommandBuffer cmd, VkPipelineLa
     }
 }
 
+static void flush_srv_pending_clears(oa_context *c, const oa_shader *shader, oa_view *const *views) {
+    if (!shader) return;
+    for (uint32_t mask = shader->info.texture_mask; mask; mask &= mask - 1) {
+        oa_view *v = views[__builtin_ctz(mask)];
+        if (v && v->tex && (v->tex->pending_clear_color || v->tex->pending_clear_depth || v->tex->pending_clear_stencil))
+            flush_pending_clear(c, v->tex);
+    }
+}
+
 static int prepare_draw(oa_context *c) {
     VkCommandBuffer cmd;
     VkPipeline p;
@@ -339,11 +350,18 @@ static int prepare_draw(oa_context *c) {
     if (c->q_active) g_n_query_kept++;
     if (!c->vs) { g_n_skip_vs++; return 0; }
     if (!c->rtv[0] && !c->dsv) { g_n_skip_rt++; return 0; }
+    flush_srv_pending_clears(c, c->vs, c->vs_srv);
+    flush_srv_pending_clears(c, c->ps, c->ps_srv);
     if (short_render_waits && c->rendering && !c->rendering_waits_for_vertex &&
         c->vs->info.texture_mask && vertex_reads_render_target(c))
         end_rendering(c);
     begin_rendering(c);
     cmd = g_cur->cmd;
+    int use_regions = shader_uses_regions();
+    if (use_regions != c->last_use_regions) {
+        c->last_use_regions = use_regions;
+        c->pipeline_inputs_dirty = 1;
+    }
     const int fast = __atomic_load_n(&oa_fast_draw_preparation, __ATOMIC_RELAXED);
     const int batch = fast && __atomic_load_n(&oa_fast_pass_batches, __ATOMIC_RELAXED);
     if (batch && !c->pipeline_inputs_dirty && c->selected_pipe && c->selected_pipe->p) {

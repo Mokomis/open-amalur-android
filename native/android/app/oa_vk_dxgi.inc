@@ -338,13 +338,14 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
     VkImageBlit b = {0};
     VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO};
     VkPresentInfoKHR pi = {VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
-    VkPipelineStageFlags wait = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    VkPipelineStageFlags wait = VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
     if(!s->sync_logged){
         s->original_sync=sync;s->original_flags=flags;s->sync_logged=1;
         logf_("PRESENT original SyncInterval=%u flags=%#x; backend_mode=%d headroom=%d (simulation cadence not qualified)",
               sync,flags,s->present_mode,s->mailbox_requested);
     }
     end_rendering(c);
+    flush_pending_clear(c, s->back);
     QueryPerformanceCounter(&q0);
     hdr_poll(s);
     af_poll();
@@ -521,8 +522,12 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
                    (unsigned long long)__atomic_load_n(&texture_upload_fallbacks,__ATOMIC_RELAXED),
                    (unsigned long long)__atomic_load_n(&texture_upload_staging_bytes,__ATOMIC_RELAXED));
         }
-        int want = GetFileAttributesA("Z:\\storage\\emulated\\0\\Download\\oa\\nocull") == INVALID_FILE_ATTRIBUTES && GetFileAttributesA("nocull") == INVALID_FILE_ATTRIBUTES;
-        if (want != g_cull) { g_cull = want; logf_("culling %s at frame %llu", want ? "on" : "off", (unsigned long long)g_frames_shown); }
+        static int nocull_checked;
+        if (!nocull_checked) {
+            nocull_checked = 1;
+            int want = GetFileAttributesA("Z:\\storage\\emulated\\0\\Download\\oa\\nocull") == INVALID_FILE_ATTRIBUTES && GetFileAttributesA("nocull") == INVALID_FILE_ATTRIBUTES;
+            if (want != g_cull) { g_cull = want; logf_("culling %s at frame %llu", want ? "on" : "off", (unsigned long long)g_frames_shown); }
+        }
     }
 
     static int last_draw_preparation = -1;
