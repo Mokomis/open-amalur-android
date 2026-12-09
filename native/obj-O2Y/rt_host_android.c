@@ -68,6 +68,7 @@ HostMutex *host_mutex_new(void)
 }
 
 void host_lock(HostMutex *m) { pthread_mutex_lock(&m->m); }
+int host_trylock(HostMutex *m) { return pthread_mutex_trylock(&m->m) == 0; }
 void host_unlock(HostMutex *m) { pthread_mutex_unlock(&m->m); }
 
 uint64_t host_ticks_ns(void)

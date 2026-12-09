@@ -155,6 +155,8 @@ static unsigned sit_retry_count;
 static uint64_t next_sit_retry_ns;
 static uint64_t mount_spawn_ns;
 static int orphan_sweep_done;
+static int stuck_pose_checked;
+static int tuning_loaded_kind = -1;
 
 static void quat_mul(const float a[4], const float b[4], float out[4])
 {
@@ -860,6 +862,7 @@ static void dismount(X86Ctx *ctx, const char *reason)
     rider_motion = 0;
     rider_anim_handle = -1;
     has_prev_pos = 0;
+    stuck_pose_checked = 0;
 }
 
 static void poll_control_files(void)
@@ -873,6 +876,9 @@ static void poll_control_files(void)
         if (f) fclose(f);
         requested_kind = (ch >= '1' && ch <= '4') ? (ch - '0') : 0;
     }
+    if (!requested_kind || requested_kind == tuning_loaded_kind)
+        return;
+    tuning_loaded_kind = requested_kind;
     const MountPreset *preset = &kMountPresets[(requested_kind >= 1 && requested_kind <= 4) ? requested_kind : 2];
     if (snprintf(path, sizeof path, "%s/barghest-mount-sit", root) < (int)sizeof path) {
         FILE *f = fopen(path, "r");
@@ -1048,13 +1054,14 @@ static void sweep_orphan_mounts(X86Ctx *ctx, uint32_t player)
 
 void oa_barghest_mount_tick(X86Ctx *ctx, int playable)
 {
-    if (++poll_ticks >= 6u) {
+    if (++poll_ticks >= 20u) {
         poll_ticks = 0;
         poll_control_files();
     }
     if (!playable) {
         dismount(ctx, "not_playable");
         orphan_sweep_done = 0;
+        stuck_pose_checked = 0;
         return;
     }
     uint32_t player = local_player_actor();
@@ -1064,8 +1071,10 @@ void oa_barghest_mount_tick(X86Ctx *ctx, int playable)
     }
     if (!player || !requested_kind) {
         dismount(ctx, !player ? "no_player" : "requested_off");
-        if (player && !mount_actor)
+        if (player && !mount_actor && !stuck_pose_checked) {
+            stuck_pose_checked = 1;
             reset_stuck_seated_pose(ctx, player);
+        }
         return;
     }
     if (mount_actor && active_player == player && active_kind != requested_kind &&

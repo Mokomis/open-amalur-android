@@ -24,6 +24,7 @@ int host_decommit(void *p, size_t size);
 typedef struct HostMutex HostMutex;
 HostMutex *host_mutex_new(void);
 void host_lock(HostMutex *m);
+int host_trylock(HostMutex *m);
 void host_unlock(HostMutex *m);
 uint64_t host_ticks_ns(void);                /* monotonic */
 uint64_t host_filetime(void);                /* 100 ns since 1601-01-01 UTC */

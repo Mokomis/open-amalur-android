@@ -68,7 +68,7 @@ static int try_texture_copy(const X86Ctx *ctx, uint32_t src, uint32_t dst,
     int mode = __atomic_load_n(&oa_texture_copy_mode, __ATOMIC_RELAXED);
     uint64_t bytes = (uint64_t)words * 4u;
     if (!mode || backwards || bytes < 16384u || ctx->esp < 24u ||
-        ctx->esp > UINT32_MAX - 16u || !((X86_PTR(src) | X86_PTR(dst)) & 3u) ||
+        ctx->esp > UINT32_MAX - 16u || ((X86_PTR(src) | X86_PTR(dst)) & 3u) ||
         (uint64_t)src + bytes > UINT32_MAX || (uint64_t)dst + bytes > UINT32_MAX ||
         !((uint64_t)src + bytes <= dst || (uint64_t)dst + bytes <= src))
         return 0;

@@ -179,7 +179,17 @@ static void k_LeaveCriticalSection(X86Ctx *ctx)
     host_unlock(cs_get(cs));
 }
 
-static void k_TryEnterCriticalSection(X86Ctx *ctx) { k_EnterCriticalSection(ctx); RET(1); }
+static void k_TryEnterCriticalSection(X86Ctx *ctx)
+{
+    uint32_t cs = ARG(0);
+    if (!host_trylock(cs_get(cs))) {
+        RET(0);
+        return;
+    }
+    st32(cs + 8, ld32(cs + 8) + 1);
+    st32(cs + 12, rt_thread_self()->id);
+    RET(1);
+}
 
 /* ---- interlocked ---- */
 #define AP(a) ((uint32_t *)rt_ptr(a))
