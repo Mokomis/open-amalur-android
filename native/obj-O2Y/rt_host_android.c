@@ -299,8 +299,12 @@ int host_post_message(void *hwnd, uint32_t msg, uint32_t wp, uint32_t lp)
 
 int host_post_thread_message(uint32_t host_tid, uint32_t msg, uint32_t wp, uint32_t lp) { return post_to((pid_t)host_tid, NULL, msg, wp, lp); }
 void host_post_quit(int code) { post_to(gettid(), NULL, 0x0012, (uint32_t)code, 0); }
-void *host_focus_window(void) { return app_in_front && windows[0].used && windows[0].owner == gettid() ? &windows[0] : NULL; }
-void *host_foreground_window(void) { return app_in_front && windows[0].used ? &windows[0] : NULL; }
+/* Always report the Android host window as focused/foreground to the Win32 guest
+ * so transient Android focus loss (notification shade, dialogs, screen lock, app
+ * switch) never traps touch players on KoA's PC-only "Game Paused - Press ESCAPE"
+ * screen. Audio muting and presentation pause still track rt_android_is_foreground(). */
+void *host_focus_window(void) { return windows[0].used && windows[0].owner == gettid() ? &windows[0] : NULL; }
+void *host_foreground_window(void) { return windows[0].used ? &windows[0] : NULL; }
 
 /* ---- input and surface from the app (JNI side) ---- */
 void rt_android_set_window(ANativeWindow *w)
