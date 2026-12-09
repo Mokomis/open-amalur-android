@@ -81,12 +81,38 @@ public final class VeilActivity extends NativeActivity {
     }
 
     private String[] mountLabelLines() {
-        switch (selectedMountKind()) {
-            case 1: return new String[] { "Mount", "Barghest" };
-            case 2: return new String[] { "Mount", "Wolf" };
-            case 3: return new String[] { "Mount", "Bear" };
-            default: return new String[] { "Mount", "Stag" };
+        return new String[] { "Mounts" };
+    }
+
+    private boolean isMountActiveFile() {
+        File dir = getExternalFilesDir(null);
+        return dir != null && new File(dir, "barghest-mount").exists();
+    }
+
+    private void summonMountKind(int kind) {
+        File dir = getExternalFilesDir(null);
+        if (dir == null) return;
+        File sel = new File(dir, "barghest-mount-selected");
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(sel)) {
+            out.write('0' + kind);
+            out.write('\n');
+        } catch (IOException ignored) {
         }
+        File trigger = new File(dir, "barghest-mount");
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(trigger)) {
+            out.write('0' + kind);
+            out.write('\n');
+        } catch (IOException ignored) {
+        }
+        if (overlay != null) overlay.invalidate();
+    }
+
+    private void dismountFile() {
+        File dir = getExternalFilesDir(null);
+        if (dir == null) return;
+        File trigger = new File(dir, "barghest-mount");
+        if (trigger.exists()) trigger.delete();
+        if (overlay != null) overlay.invalidate();
     }
 
     private void toggleMountFile() {
@@ -105,26 +131,39 @@ public final class VeilActivity extends NativeActivity {
         }
     }
 
-    private void cycleMountFile() {
+    private void selectMountKind(int kind) {
         File dir = getExternalFilesDir(null);
         if (dir == null) return;
-        int cur = selectedMountKind();
-        int next = (cur == 4) ? 2 : (cur == 2) ? 1 : (cur == 1) ? 3 : 4;
         File sel = new File(dir, "barghest-mount-selected");
         try (java.io.FileOutputStream out = new java.io.FileOutputStream(sel)) {
-            out.write('0' + next);
+            out.write('0' + kind);
             out.write('\n');
         } catch (IOException ignored) {
         }
         File trigger = new File(dir, "barghest-mount");
         if (trigger.exists()) {
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(trigger)) {
-                out.write('0' + next);
+                out.write('0' + kind);
                 out.write('\n');
             } catch (IOException ignored) {
             }
         }
         if (overlay != null) overlay.invalidate();
+    }
+
+    private void showMountPicker() {
+        if (overlay != null) {
+            overlay.mountPickerOpen = !overlay.mountPickerOpen;
+            overlay.invalidate();
+        }
+    }
+
+    private void cycleMountFile() {
+        int cur = selectedMountKind();
+        int next = (cur == 4) ? 2 : (cur == 2) ? 1 : (cur == 1) ? 3 : 4;
+        selectMountKind(next);
+        String name = (next == 1) ? "Barghest" : (next == 2) ? "Wolf" : (next == 3) ? "Bear" : "Stag";
+        android.widget.Toast.makeText(this, "Mount: " + name, android.widget.Toast.LENGTH_SHORT).show();
     }
 
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
@@ -654,6 +693,10 @@ public final class VeilActivity extends NativeActivity {
         private static final int MODE_TARGET_LOCKED = 9;
         private boolean enemyLocked;
         private boolean showAggression;
+        boolean mountPickerOpen;
+        private final int[] mountPickerKinds = { 4, 2, 1, 3 };
+        private final String[] mountPickerLabels = { "Stag", "Wolf", "Barghest", "Bear" };
+        private final RectF mountPickerRect = new RectF();
         private boolean cameraHoldEligible;
         private boolean cameraStickPressed;
         private static final int RIGHT_STICK_BUTTON = 0x0080;
@@ -763,7 +806,22 @@ public final class VeilActivity extends NativeActivity {
             invalidate();
         }
 
+        private RectF mountPillRect(int index, int count) {
+            float u = gameViewport.height() / 720f;
+            float pillW = 88f * u, pillH = 38f * u, gap = 8f * u;
+            float totalW = count * pillW + (count - 1) * gap;
+            Control mc = controls[controls.length - 1];
+            float anchorX = cx(mc), anchorY = cy(mc) + radius(mc) + 12f * u;
+            float left = Math.max(screen.left + 12f * u,
+                    Math.min(anchorX - totalW * 0.5f, screen.right - totalW - 12f * u));
+            float top = Math.min(anchorY, screen.bottom - pillH - 12f * u);
+            float x0 = left + index * (pillW + gap);
+            mountPickerRect.set(x0, top, x0 + pillW, top + pillH);
+            return mountPickerRect;
+        }
+
         private void openEditor() {
+            mountPickerOpen = false;
             releaseAll();
             editing = true;
             updateWindowInput(true);
@@ -849,6 +907,19 @@ public final class VeilActivity extends NativeActivity {
                 return;
             }
             for (int i = 0; i < controls.length; i++) drawControl(canvas, i);
+            if (mountPickerOpen && !editing && visible && enabled) {
+                float u = gameViewport.height() / 720f;
+                boolean mounted = isMountActiveFile();
+                int count = mounted ? mountPickerKinds.length + 1 : mountPickerKinds.length;
+                int cur = selectedMountKind();
+                for (int i = 0; i < mountPickerKinds.length; i++) {
+                    editorButton(canvas, mountPillRect(i, count), mountPickerLabels[i], u,
+                                 mounted && mountPickerKinds[i] == cur);
+                }
+                if (mounted) {
+                    editorButton(canvas, mountPillRect(mountPickerKinds.length, count), "Dismount", u, false);
+                }
+            }
             if (editing) drawEditor(canvas);
         }
 
@@ -1207,6 +1278,26 @@ public final class VeilActivity extends NativeActivity {
             int action = event.getActionMasked(), index = event.getActionIndex();
             if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
                 float x = event.getX(index), y = event.getY(index);
+                if (mountPickerOpen && action == MotionEvent.ACTION_DOWN) {
+                    boolean mounted = isMountActiveFile();
+                    int count = mounted ? mountPickerKinds.length + 1 : mountPickerKinds.length;
+                    for (int i = 0; i < mountPickerKinds.length; i++) {
+                        if (mountPillRect(i, count).contains(x, y)) {
+                            summonMountKind(mountPickerKinds[i]);
+                            mountPickerOpen = false;
+                            invalidate();
+                            return true;
+                        }
+                    }
+                    if (mounted && mountPillRect(mountPickerKinds.length, count).contains(x, y)) {
+                        dismountFile();
+                        mountPickerOpen = false;
+                        invalidate();
+                        return true;
+                    }
+                    mountPickerOpen = false;
+                    invalidate();
+                }
                 int which = hit(x,y);
                 boolean onCameraStick = which == LOOK;
                 if (finisherPointer < 0 && !triggerLesson && finisherPosition != 0 &&
@@ -1274,10 +1365,7 @@ public final class VeilActivity extends NativeActivity {
                         if (c.shortcut != AGGRESSION_SHORTCUT && c.shortcut != MOUNT_SHORTCUT) releaseAll();
                         if (c.shortcut == 5) openEditor();
                         else if (c.shortcut == MOUNT_SHORTCUT) {
-                            if (android.os.SystemClock.uptimeMillis() - startedAt[i] >= 450)
-                                cycleMountFile();
-                            else
-                                toggleMount();
+                            showMountPicker();
                         }
                         else menu(c.shortcut);
                     }

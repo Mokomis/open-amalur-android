@@ -208,6 +208,7 @@ enum {
     MOUNT_FAB_POSE_PTR = 0x34,
     MOUNT_FAB_POSE_COUNT = 0x38,
     MOUNT_FAB_ANIM_CTRL = 0x44,     /* AnimController inside Fab (koa.exe f356d2) */
+    MOUNT_FAB_ATTACH_BONE = 0x150,  /* Parent skeleton bone index for attached child Fab */
     MOUNT_ANIM_CLIPS_PTR = 0x28,    /* AnimClipInstance** array (koa.exe c8f2f0) */
     MOUNT_ANIM_CLIPS_COUNT = 0x2c,  /* AnimClipInstance count (koa.exe c8f300) */
     MOUNT_CLIP_SPEED_A = 0x74,      /* AnimClipInstance base speed (koa.exe cb31d6) */

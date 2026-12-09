@@ -727,11 +727,13 @@ HIDDEN uint32_t veil_trace_pad_get(uint32_t index, uint8_t state[16])
         return status;
     extern int oa_barghest_mount_is_active(void);
     extern void oa_barghest_mount_toggle(void);
-    extern void oa_barghest_mount_cycle(void);
+    extern void oa_barghest_mount_cycle_dir(int delta);
+    extern void oa_barghest_mount_set_move_input(int level);
     extern int oa_barghest_mount_jump(void);
     extern int oa_barghest_mount_is_jumping(void);
     static bool mount_combo_held;
-    static bool mount_cycle_held;
+    static bool mount_cycle_next_held;
+    static bool mount_cycle_prev_held;
     static bool mount_jump_held;
     uint16_t buttons = 0;
     int16_t sticks[4] = {0};
@@ -756,13 +758,23 @@ HIDDEN uint32_t veil_trace_pad_get(uint32_t index, uint8_t state[16])
                 buttons &= (uint16_t)~0x00C0u;
                 memcpy(state + 4, &buttons, sizeof(buttons));
             }
-            bool cycle = (buttons & 0x0048u) == 0x0048u; /* L3 + D-Pad Right */
-            if (cycle && !mount_cycle_held) oa_barghest_mount_cycle();
-            mount_cycle_held = cycle;
-            if (cycle) {
+            bool cycle_next = (buttons & 0x0048u) == 0x0048u; /* L3 + D-Pad Right */
+            if (cycle_next && !mount_cycle_next_held) oa_barghest_mount_cycle_dir(1);
+            mount_cycle_next_held = cycle_next;
+            if (cycle_next) {
                 buttons &= (uint16_t)~0x0048u;
                 memcpy(state + 4, &buttons, sizeof(buttons));
             }
+            bool cycle_prev = (buttons & 0x0044u) == 0x0044u; /* L3 + D-Pad Left */
+            if (cycle_prev && !mount_cycle_prev_held) oa_barghest_mount_cycle_dir(-1);
+            mount_cycle_prev_held = cycle_prev;
+            if (cycle_prev) {
+                buttons &= (uint16_t)~0x0044u;
+                memcpy(state + 4, &buttons, sizeof(buttons));
+            }
+            int stick_mag = abs((int)sticks[0]) > abs((int)sticks[1])
+                            ? abs((int)sticks[0]) : abs((int)sticks[1]);
+            oa_barghest_mount_set_move_input(stick_mag > 14000 ? 2 : (stick_mag > 4096 ? 1 : 0));
             bool jump_btn = oa_barghest_mount_is_active() && (buttons & 0x1000u) != 0;
             if (jump_btn && !mount_jump_held) oa_barghest_mount_jump();
             mount_jump_held = jump_btn;
@@ -778,8 +790,10 @@ HIDDEN uint32_t veil_trace_pad_get(uint32_t index, uint8_t state[16])
             return status;
         }
         mount_combo_held = false;
-        mount_cycle_held = false;
+        mount_cycle_next_held = false;
+        mount_cycle_prev_held = false;
         mount_jump_held = false;
+        oa_barghest_mount_set_move_input(0);
         if (oa_barghest_mount_is_jumping()) {
             sticks[1] = 32767;
             memcpy(state + 8, sticks, sizeof(sticks));
@@ -793,6 +807,8 @@ HIDDEN uint32_t veil_trace_pad_get(uint32_t index, uint8_t state[16])
     // Present a neutral virtual pad even before the touch overlay starts.
     pthread_mutex_lock(&pad_mutex);
     bool jumping = oa_barghest_mount_is_jumping() != 0;
+    int touch_mag = abs((int)pad.lx) > abs((int)pad.ly) ? abs((int)pad.lx) : abs((int)pad.ly);
+    oa_barghest_mount_set_move_input(jumping ? 2 : (touch_mag > 14000 ? 2 : (touch_mag > 4096 ? 1 : 0)));
     bool mount_run = jumping || (oa_barghest_mount_is_active() &&
                      (pad.lx < -8192 || pad.lx > 8192 || pad.ly < -8192 || pad.ly > 8192));
     VeilContextRequest context = veil_sample_run(&run_sample, touch_run || mount_run, touch_interact,

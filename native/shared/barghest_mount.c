@@ -74,7 +74,7 @@ static const MountPreset kMountPresets[5] = {
       1.40f, 34.0f, 220.0f, 30.0f, 28.0f, 10.0f, 125u },
     /* 3: Bear */
     { SIMTYPE_BEAR_BASIC, SIMTYPE_BEAR_PET, MOTION_MOUNT_IDLE, MOTION_MOUNT_WALK, MOTION_MOUNT_RUN, MOTION_MOUNT_RUN,
-      1.10f, 44.0f, 225.0f, 25.0f, 32.0f, 11.0f, 105u },
+      1.10f, 54.0f, 225.0f, 25.0f, 36.0f, 14.0f, 105u },
     /* 4: Stag (Antelope) */
     { SIMTYPE_STAG_ANTELOPE, SIMTYPE_STAG_ICE, MOTION_MOUNT_IDLE, MOTION_MOUNT_WALK, MOTION_MOUNT_RUN, MOTION_MOUNT_RUN,
       1.30f, 48.0f, 225.0f, 20.0f, 24.0f, 8.0f, 140u },
@@ -116,6 +116,7 @@ static float requested_pivot_fwd = -247.3f;
 static float requested_pivot_z = 108.3f;
 
 typedef struct {
+    uint32_t fab;
     uint32_t base;
     uint32_t end;
     uint32_t count;
@@ -143,8 +144,16 @@ static uint64_t jump_start_ns;
 static float jump_z;
 static float smooth_speed;
 static float fast_speed;
+static float last_inst_speed;
+static int move_input_level;
+static int move_input_seen;
 static int fab_log_done;
 static unsigned sit_dump_ticks;
+static int ever_seated;
+static unsigned unseated_ticks;
+static unsigned sit_retry_count;
+static uint64_t next_sit_retry_ns;
+static uint64_t mount_spawn_ns;
 static int orphan_sweep_done;
 
 static void quat_mul(const float a[4], const float b[4], float out[4])
@@ -176,7 +185,7 @@ static void quat_axis_angle(float ax, float ay, float az, float deg, float out[4
     out[3] = cosf(rad);
 }
 
-static void transform_seated_bone(uint32_t bone_xf)
+static void transform_seated_bone(uint32_t bone_xf, int is_back_weapon)
 {
     float px = ldf(bone_xf + MOUNT_BONE_POS);
     float py = ldf(bone_xf + MOUNT_BONE_POS + 4u);
@@ -187,7 +196,17 @@ static void transform_seated_bone(uint32_t bone_xf)
     int do_rot = 0;
     float qrot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float piv[3] = { 0.0f, 0.0f, 0.0f };
-    if (pz > requested_hip_z_max) {
+    if (is_back_weapon) {
+        /* Pitch back-sheathed weapons flatter & lift them slightly so long blades,
+         * hammers, staves, and bows clear the mount's spine at idle and gallop. */
+        float extra_pitch = 24.0f * (1.0f - 0.35f * (current_lean_deg / 38.0f));
+        float total_pitch = current_lean_deg + extra_pitch;
+        quat_axis_angle(0.0f, 1.0f, 0.0f, total_pitch, qrot);
+        piv[0] = requested_pivot_fwd;
+        piv[1] = 0.0f;
+        piv[2] = requested_pivot_z;
+        do_rot = 1;
+    } else if (pz > requested_hip_z_max) {
         /* Upper body: smooth forward riding lean around waist/pelvis pivot. */
         float lean = current_lean_deg;
         if (fabsf(lean) >= 0.25f) {
@@ -250,9 +269,11 @@ static void transform_seated_bone(uint32_t bone_xf)
     /* Cancel the throne-sit clip's baked -247cm X offset right in bone space
      * so skeleton hurtboxes, combat hit-checks, and visuals all align at X=0,
      * and follow the mount's saddle spine surge & sway in lockstep. */
-    stf(bone_xf + MOUNT_BONE_POS,      nx + requested_seat_fwd + mount_bob_x);
+    float bx_off = is_back_weapon ? -8.0f : 0.0f;
+    float bz_off = is_back_weapon ? 14.0f : 0.0f;
+    stf(bone_xf + MOUNT_BONE_POS,      nx + requested_seat_fwd + mount_bob_x + bx_off);
     stf(bone_xf + MOUNT_BONE_POS + 4u, ny + mount_bob_y);
-    stf(bone_xf + MOUNT_BONE_POS + 8u, nz);
+    stf(bone_xf + MOUNT_BONE_POS + 8u, nz + bz_off);
 }
 
 static void sample_mount_saddle_live(float dt)
@@ -284,6 +305,30 @@ static void sample_mount_saddle_live(float dt)
     mount_bob_z += (dz - mount_bob_z) * (1.0f - expf(-18.0f * dt));
 }
 
+static void rotate_attached_weapon_fab(uint32_t base, uint32_t count)
+{
+    /* Rotate around local Y (normal to the player's back) so any back-sheathed
+     * weapon lays horizontally left-to-right across the mid-back. */
+    float qrot[4];
+    quat_axis_angle(0.0f, 1.0f, 0.0f, 98.0f, qrot);
+    float cq[4] = { -qrot[0], -qrot[1], -qrot[2], qrot[3] };
+    for (uint32_t i = 0; i < count; ++i) {
+        uint32_t bone_xf = base + i * MOUNT_BONE_STRIDE;
+        float bq[4] = {
+            ldf(bone_xf + MOUNT_BONE_QUAT),
+            ldf(bone_xf + MOUNT_BONE_QUAT + 4u),
+            ldf(bone_xf + MOUNT_BONE_QUAT + 8u),
+            ldf(bone_xf + MOUNT_BONE_QUAT + 12u)
+        };
+        float nq[4];
+        quat_mul(bq, cq, nq);
+        stf(bone_xf + MOUNT_BONE_QUAT,       nq[0]);
+        stf(bone_xf + MOUNT_BONE_QUAT + 4u,  nq[1]);
+        stf(bone_xf + MOUNT_BONE_QUAT + 8u,  nq[2]);
+        stf(bone_xf + MOUNT_BONE_QUAT + 12u, nq[3]);
+    }
+}
+
 void oa_barghest_mount_apply_pose(uint32_t fab)
 {
     uint32_t root = __atomic_load_n(&active_player_root_fab, __ATOMIC_RELAXED);
@@ -297,8 +342,27 @@ void oa_barghest_mount_apply_pose(uint32_t fab)
     for (uint32_t r = 0; r < nr; ++r) {
         uint32_t base = active_pose_ranges[r].base;
         uint32_t count = active_pose_ranges[r].count;
+        if (r > 0u && count <= 8u) {
+            float b0x = ldf(base + MOUNT_BONE_POS);
+            float b0y = ldf(base + MOUNT_BONE_POS + 4u);
+            float b0z = ldf(base + MOUNT_BONE_POS + 8u);
+            if (fabsf(b0x) < 20.0f && fabsf(b0y) < 20.0f && fabsf(b0z) < 60.0f) {
+                uint32_t wfab = active_pose_ranges[r].fab;
+                uint32_t pbone = wfab ? ld32(wfab + MOUNT_FAB_ATTACH_BONE) : 0u;
+                if (pbone > 0u && pbone < active_pose_ranges[0].count) {
+                    /* Drop the weapon's parent attachment bone from upper shoulder
+                     * down to mid-back and shift left so the weapon's midpoint
+                     * centers across the spine. */
+                    uint32_t pxf = active_pose_ranges[0].base + pbone * MOUNT_BONE_STRIDE;
+                    stf(pxf + MOUNT_BONE_POS + 4u, ldf(pxf + MOUNT_BONE_POS + 4u) - 18.0f);
+                    stf(pxf + MOUNT_BONE_POS + 8u, ldf(pxf + MOUNT_BONE_POS + 8u) - 22.0f);
+                }
+                rotate_attached_weapon_fab(base, count);
+                continue;
+            }
+        }
         for (uint32_t i = 0; i < count; ++i)
-            transform_seated_bone(base + i * MOUNT_BONE_STRIDE);
+            transform_seated_bone(base + i * MOUNT_BONE_STRIDE, 0);
     }
 }
 
@@ -310,6 +374,7 @@ static void add_fab_pose_range(uint32_t fab, uint32_t *out_n)
     uint32_t ptr = ld32(fab + MOUNT_FAB_POSE_PTR);
     uint32_t cnt = ld32(fab + MOUNT_FAB_POSE_COUNT);
     if (!ptr || cnt == 0u || cnt > 256u) return;
+    active_pose_ranges[*out_n].fab = fab;
     active_pose_ranges[*out_n].base = ptr;
     active_pose_ranges[*out_n].end = ptr + cnt * MOUNT_BONE_STRIDE;
     active_pose_ranges[*out_n].count = cnt;
@@ -391,15 +456,16 @@ void oa_barghest_mount_toggle(void)
     poll_ticks = 99u;
 }
 
-void oa_barghest_mount_cycle(void)
+void oa_barghest_mount_cycle_dir(int delta)
 {
     const char *root = getenv("OA_OFFLINE_ROOT");
     if (!root) return;
     static const int order[4] = { 4, 2, 1, 3 }; /* Stag -> Wolf -> Barghest -> Bear */
     int cur = read_selected_kind(root);
     int next = 4;
+    int step = (delta < 0) ? 3 : 1;
     for (int i = 0; i < 4; ++i) {
-        if (order[i] == cur) { next = order[(i + 1) & 3]; break; }
+        if (order[i] == cur) { next = order[(i + step) & 3]; break; }
     }
     char path[2048];
     if (snprintf(path, sizeof path, "%s/barghest-mount-selected", root) < (int)sizeof path) {
@@ -413,6 +479,19 @@ void oa_barghest_mount_cycle(void)
     }
     MOUNT_LOG("cycle_mount %d -> %d", cur, next);
     poll_ticks = 99u;
+}
+
+void oa_barghest_mount_cycle(void)
+{
+    oa_barghest_mount_cycle_dir(1);
+}
+
+void oa_barghest_mount_set_move_input(int level)
+{
+    if (level < 0) level = 0;
+    if (level > 2) level = 2;
+    __atomic_store_n(&move_input_level, level, __ATOMIC_RELAXED);
+    __atomic_store_n(&move_input_seen, 1, __ATOMIC_RELAXED);
 }
 
 float oa_barghest_mount_camera_param(uint32_t param_id, float value)
@@ -619,7 +698,7 @@ static void set_looped_clip(X86Ctx *ctx, uint32_t actor, uint32_t motion,
             *ctx = saved;
         }
     }
-    *cur_motion = motion;
+    *cur_motion = (motion && new_handle < 0) ? 0u : motion;
     *cur_handle = new_handle;
 }
 
@@ -731,9 +810,15 @@ static void dismount(X86Ctx *ctx, const char *reason)
     jump_z = 0.0f;
     smooth_speed = 0.0f;
     fast_speed = 0.0f;
+    last_inst_speed = 0.0f;
     current_lean_deg = 0.0f;
     fab_log_done = 0;
     sit_dump_ticks = 0;
+    ever_seated = 0;
+    unseated_ticks = 0;
+    sit_retry_count = 0;
+    next_sit_retry_ns = 0;
+    mount_spawn_ns = 0;
     if (active_player) {
         set_speed_percentage(ctx, active_player, 100u);
         set_looped_clip(ctx, active_player, 0, &rider_motion, &rider_anim_handle);
@@ -983,8 +1068,40 @@ void oa_barghest_mount_tick(X86Ctx *ctx, int playable)
             reset_stuck_seated_pose(ctx, player);
         return;
     }
-    if (mount_actor && (active_player != player || active_kind != requested_kind ||
-                        !active_part(mount_actor, MOUNT_TRANSFORM_PART))) {
+    if (mount_actor && active_player == player && active_kind != requested_kind &&
+        active_part(mount_actor, MOUNT_TRANSFORM_PART)) {
+        /* Seamless mount swap: keep the rider seated and only swap the mount actor! */
+        MOUNT_LOG("swap_mount %d -> %d old=%08x", active_kind, requested_kind, mount_actor);
+        if (mount_anim_part && mount_anim_paused)
+            st8(mount_anim_part + COMPONENT_FLAGS, (uint8_t)(ld8(mount_anim_part + COMPONENT_FLAGS) | COMPONENT_FLAG_ACTIVE));
+        uint32_t mxf = active_part(mount_actor, MOUNT_TRANSFORM_PART);
+        if (mxf) {
+            warp_actor(ctx, mxf, 0.0f, 0.0f, -50000.0f);
+            sync_render_matrix(ctx, mxf);
+        }
+        uint32_t mact = active_part(mount_actor, MOUNT_ACTOR_PART);
+        if (mact) st8(mact + COMPONENT_FLAGS, (uint8_t)(ld8(mact + COMPONENT_FLAGS) & ~COMPONENT_FLAG_ACTIVE));
+        uint32_t mren = active_part(mount_actor, MOUNT_RENDER_PART);
+        if (mren) st8(mren + COMPONENT_FLAGS, (uint8_t)(ld8(mren + COMPONENT_FLAGS) & ~COMPONENT_FLAG_ACTIVE));
+        destroy_pet(ctx, mount_actor);
+        mount_actor = 0;
+        mount_anim_part = 0;
+        mount_anim_paused = 0;
+        mount_motion = 0;
+        mount_anim_handle = -1;
+        mount_root_fab = 0;
+        mount_pose_base = 0;
+        mount_pose_count = 0;
+        mount_saddle_bone = 0;
+        mount_saddle_wait = 0;
+        mount_has_centerline = 0;
+        mount_spine_has_rest = 0;
+        mount_bob_x = 0.0f;
+        mount_bob_y = 0.0f;
+        mount_bob_z = 0.0f;
+        active_kind = 0;
+    } else if (mount_actor && (active_player != player || active_kind != requested_kind ||
+                               !active_part(mount_actor, MOUNT_TRANSFORM_PART))) {
         dismount(ctx, "respawn");
     }
     if (!mount_actor) {
@@ -1034,6 +1151,12 @@ void oa_barghest_mount_tick(X86Ctx *ctx, int playable)
         mount_anim_part = active_part(mount_actor, MOUNT_ANIMATION_PART);
         mount_anim_paused = 0;
         spawn_warmup_ticks = 6u;
+        if (!ever_seated) {
+            unseated_ticks = 0;
+            sit_retry_count = 0;
+            mount_spawn_ns = mount_now_ns();
+            next_sit_retry_ns = mount_spawn_ns + 250000000ull;
+        }
         MOUNT_LOG("mounted kind=%d simtype=%08x mount=%08x player=%08x ai=%d mv=%d ph=%d st=%d sn=%d",
                   active_kind, simtype, mount_actor, player, ai != 0, mv != 0, ph != 0, st != 0, sn != 0);
     }
@@ -1113,18 +1236,19 @@ void oa_barghest_mount_tick(X86Ctx *ctx, int playable)
         has_prev_pos = 1;
     } else if (now > prev_ns) {
         float dt = (float)(now - prev_ns) * 1e-9f;
-        /* Sample over >= 35 ms so 120Hz render ticks between physics steps
-         * never report false 0-displacement spikes. */
-        if (dt >= 0.035f) {
+        /* Sample over >= 20 ms so 120Hz render ticks between physics steps
+         * never report false 0-displacement spikes while keeping stop latency low. */
+        if (dt >= 0.020f) {
             float dx = x - prev_x;
             float dy = y - prev_y;
             float inst = (dt < 0.5f) ? (hypotf(dx, dy) / dt) : 0.0f;
-            if (inst <= 30.0f) {
+            last_inst_speed = inst;
+            if (inst <= 45.0f) {
                 fast_speed = 0.0f;
             } else {
-                fast_speed += (inst - fast_speed) * (1.0f - expf(-22.0f * dt));
+                fast_speed += (inst - fast_speed) * (1.0f - expf(-28.0f * dt));
             }
-            float spd_rate = (inst < 15.0f) ? 14.0f : 12.0f;
+            float spd_rate = (inst < 30.0f) ? 18.0f : 12.0f;
             smooth_speed += (inst - smooth_speed) * (1.0f - expf(-spd_rate * dt));
             if (smooth_speed < 2.0f) smooth_speed = 0.0f;
             prev_x = x;
@@ -1132,7 +1256,12 @@ void oa_barghest_mount_tick(X86Ctx *ctx, int playable)
             prev_ns = now;
         }
     }
-    float speed = smooth_speed;
+    int input_seen = __atomic_load_n(&move_input_seen, __ATOMIC_RELAXED);
+    int input_lvl = __atomic_load_n(&move_input_level, __ATOMIC_RELAXED);
+    int input_stopped = (input_seen && input_lvl == 0);
+    if (input_stopped && fast_speed > 0.0f)
+        fast_speed = 0.0f;
+    float speed = input_stopped ? 0.0f : smooth_speed;
 
     /* Continuous dt-normalized riding lean (no discrete stair-steps). */
     float target_lean = 0.0f;
@@ -1157,17 +1286,27 @@ void oa_barghest_mount_tick(X86Ctx *ctx, int playable)
         if (jump_t >= 0.0f && jump_t < 1.0f) {
             want_mount_motion = mp->jump_motion ? mp->jump_motion : mp->run_motion;
         } else if (mount_motion == mp->run_motion) {
-            /* Stay in Run until truly stopped (<= 35), then transition ONCE
-             * directly Run -> Idle so Idle (entry > 40) can never bounce to Walk! */
-            want_mount_motion = (fast_speed <= 35.0f) ? mp->idle_motion : mp->run_motion;
+            /* Begin Run -> Idle cross-fade immediately on stick release or sharp
+             * deceleration (< 140 cm/s) so the gallop finishes as the mount halts
+             * instead of running in place while stationary. */
+            if (input_stopped || last_inst_speed < 140.0f || fast_speed <= 60.0f)
+                want_mount_motion = mp->idle_motion;
+            else
+                want_mount_motion = mp->run_motion;
         } else if (mount_motion == mp->idle_motion) {
-            if (fast_speed > 260.0f)      want_mount_motion = mp->run_motion;
-            else if (fast_speed > 40.0f)  want_mount_motion = mp->walk_motion;
-            else                          want_mount_motion = mp->idle_motion;
+            if (!input_stopped && ((input_seen && input_lvl >= 2 && fast_speed > 40.0f) || fast_speed > 190.0f))
+                want_mount_motion = mp->run_motion;
+            else if (!input_stopped && fast_speed > 40.0f)
+                want_mount_motion = mp->walk_motion;
+            else
+                want_mount_motion = mp->idle_motion;
         } else {
-            if (fast_speed <= 25.0f)      want_mount_motion = mp->idle_motion;
-            else if (fast_speed > 260.0f) want_mount_motion = mp->run_motion;
-            else                          want_mount_motion = mp->walk_motion;
+            if (input_stopped || fast_speed <= 35.0f)
+                want_mount_motion = mp->idle_motion;
+            else if ((input_seen && input_lvl >= 2 && fast_speed > 80.0f) || fast_speed > 210.0f)
+                want_mount_motion = mp->run_motion;
+            else
+                want_mount_motion = mp->walk_motion;
         }
         set_looped_clip(ctx, mount_actor, want_mount_motion,
                         &mount_motion, &mount_anim_handle);
@@ -1180,18 +1319,36 @@ void oa_barghest_mount_tick(X86Ctx *ctx, int playable)
     uint32_t eff_speed = (jump_t >= 0.0f && jump_t < 1.0f)
                          ? (requested_speed_pct + 180u) : requested_speed_pct;
     set_speed_percentage(ctx, player, eff_speed);
+    if (requested_sit && !ever_seated && !player_is_seated() &&
+        sit_retry_count < 4u && next_sit_retry_ns && now >= next_sit_retry_ns) {
+        /* Post-load animation state can drop the first secondary clip before
+         * PartAnimation settles; retry applying the seated clip automatically. */
+        rider_motion = 0;
+        ++sit_retry_count;
+        next_sit_retry_ns = now + 250000000ull;
+        MOUNT_LOG("retry rider seat clip (%u)", sit_retry_count);
+    }
     set_looped_clip(ctx, player, requested_sit ? requested_rider_motion : 0,
                     &rider_motion, &rider_anim_handle);
 
-    /* Auto-dismount cleanly if combat/dodge/spell cancels the seated clip. */
-    if (++sit_dump_ticks > 30u && requested_sit && !player_is_seated()) {
-        dismount(ctx, "combat_or_clip_ended");
-        requested_kind = 0;
-        const char *root = getenv("OA_OFFLINE_ROOT");
-        if (root) {
-            char path[2048];
-            if (snprintf(path, sizeof path, "%s/barghest-mount", root) < (int)sizeof path)
-                remove(path);
+    /* Auto-dismount cleanly if combat/dodge/spell cancels the seated clip.
+     * Wait until the rider has actually seated first (with a 2.5s spawn grace
+     * window) and require 12 consecutive unseated ticks so mount swaps never
+     * falsely vanish during the initial animation blend-in. */
+    if (requested_sit) {
+        if (player_is_seated()) {
+            ever_seated = 1;
+            unseated_ticks = 0;
+        } else if ((ever_seated && ++unseated_ticks >= 12u) ||
+                   (!ever_seated && mount_spawn_ns && now > mount_spawn_ns + 2500000000ull)) {
+            dismount(ctx, "combat_or_clip_ended");
+            requested_kind = 0;
+            const char *root = getenv("OA_OFFLINE_ROOT");
+            if (root) {
+                char path[2048];
+                if (snprintf(path, sizeof path, "%s/barghest-mount", root) < (int)sizeof path)
+                    remove(path);
+            }
         }
     }
 }
