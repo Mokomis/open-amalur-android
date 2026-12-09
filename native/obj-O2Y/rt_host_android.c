@@ -503,6 +503,7 @@ int host_open(const char *path, int write, int create, int truncate)
 }
 
 int64_t host_read(int fd, void *buf, uint32_t n) { return read(fd, buf, n); }
+int64_t host_pread(int fd, void *buf, uint32_t n, int64_t off) { return pread64(fd, buf, n, (off64_t)off); }
 int64_t host_write(int fd, const void *buf, uint32_t n) { return write(fd, buf, n); }
 int64_t host_seek(int fd, int64_t off, int whence) { return lseek64(fd, off, whence); }
 int host_truncate(int fd, int64_t size) { return ftruncate64(fd, size) == 0; }

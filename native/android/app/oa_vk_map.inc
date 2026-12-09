@@ -117,6 +117,7 @@ static void upload_region(oa_tex *t, uint32_t sub, const uint8_t *src, uint32_t 
     uint8_t *dst;
     VkBufferImageCopy r = {0};
     end_rendering(c);
+    flush_pending_clear(c, t);
     dst = ring_alloc(pitch * rows, &buf, &off);
     for (y = 0; y < rows; y++) memcpy(dst + (uint64_t)y * pitch, src + (uint64_t)y * row, pitch);
     r.bufferOffset = off;
@@ -172,6 +173,8 @@ static void COM c_copy_subresource(oa_context *c, obj *dst, UINT dsub, UINT x, U
         VkImageCopy r = {0};
         uint32_t smip = ssub % s->mips, dmip = dsub % d->mips;
         end_rendering(c);
+        flush_pending_clear(c, s);
+        flush_pending_clear(c, d);
         r.srcSubresource.aspectMask = r.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
         r.srcSubresource.mipLevel = smip;
         r.srcSubresource.baseArrayLayer = ssub / s->mips;
@@ -197,29 +200,34 @@ static void COM c_copy_subresource(oa_context *c, obj *dst, UINT dsub, UINT x, U
 }
 
 static void COM c_clear_rtv(oa_context *c, oa_view *v, const float *col) {
-    VkClearColorValue cv;
-    VkImageSubresourceRange r = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
     if (!v || !v->tex->image) return;
     end_rendering(c);
-    memcpy(cv.float32, col, 16);
-    r.baseMipLevel = v->level;
-    barrier_all(g_cur->cmd);
-    pvkCmdClearColorImage(g_cur->cmd, v->tex->image, VK_IMAGE_LAYOUT_GENERAL, &cv, 1, &r);
-    if (!v->level) set_texture_region(v->tex, OA_RESOLUTION_FULL);
+    oa_tex *t = v->tex;
+    if (t->pending_clear_color && t->pending_clear_level != v->level)
+        flush_pending_clear(c, t);
+    t->pending_clear_color = 1;
+    t->pending_clear_level = v->level;
+    memcpy(t->pending_color_val.float32, col, 16);
+    if (!v->level) set_texture_region(t, OA_RESOLUTION_FULL);
 }
 
 static void COM c_clear_dsv(oa_context *c, oa_view *v, UINT flags, float depth, UINT8 stencil) {
-    VkClearDepthStencilValue cv;
-    VkImageSubresourceRange r = {0, 0, 1, 0, 1};
-    if (!v) return;
+    if (!v || !v->tex->image) return;
+    int cd = (flags & 1) != 0;
+    int cs = ((flags & 2) && v->tex->has_stencil) != 0;
+    if (!cd && !cs) return;
     end_rendering(c);
-    cv.depth = depth;
-    cv.stencil = stencil;
-    /* Vulkan clears through the image, so clear both aspects if the image has stencil and only one was asked for, unless that would destroy data. */
-    r.aspectMask = ((flags & 1) ? VK_IMAGE_ASPECT_DEPTH_BIT : 0) | (((flags & 2) && v->tex->has_stencil) ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
-    r.baseMipLevel = v->level;
-    if (!r.aspectMask) return;
-    barrier_all(g_cur->cmd);
-    pvkCmdClearDepthStencilImage(g_cur->cmd, v->tex->image, VK_IMAGE_LAYOUT_GENERAL, &cv, 1, &r);
-    if (!v->level) set_texture_region(v->tex, OA_RESOLUTION_FULL);
+    oa_tex *t = v->tex;
+    if ((t->pending_clear_depth || t->pending_clear_stencil) && t->pending_clear_level != v->level)
+        flush_pending_clear(c, t);
+    if (cd) {
+        t->pending_clear_depth = 1;
+        t->pending_ds_val.depth = depth;
+    }
+    if (cs) {
+        t->pending_clear_stencil = 1;
+        t->pending_ds_val.stencil = stencil;
+    }
+    t->pending_clear_level = v->level;
+    if (!v->level) set_texture_region(t, OA_RESOLUTION_FULL);
 }

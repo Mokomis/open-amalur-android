@@ -7,6 +7,27 @@ static void end_rendering(oa_context *c) {
     }
 }
 
+static void flush_pending_clear(oa_context *c, oa_tex *t) {
+    if (!t || (!t->pending_clear_color && !t->pending_clear_depth && !t->pending_clear_stencil))
+        return;
+    end_rendering(c);
+    barrier_all(g_cur->cmd);
+    if (t->pending_clear_color) {
+        VkImageSubresourceRange r = {VK_IMAGE_ASPECT_COLOR_BIT, t->pending_clear_level, 1, 0, 1};
+        pvkCmdClearColorImage(g_cur->cmd, t->image, VK_IMAGE_LAYOUT_GENERAL, &t->pending_color_val, 1, &r);
+        t->pending_clear_color = 0;
+    }
+    if (t->pending_clear_depth || t->pending_clear_stencil) {
+        VkImageSubresourceRange r = {0, t->pending_clear_level, 1, 0, 1};
+        r.aspectMask = (t->pending_clear_depth ? VK_IMAGE_ASPECT_DEPTH_BIT : 0) |
+                       ((t->pending_clear_stencil && t->has_stencil) ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
+        if (r.aspectMask)
+            pvkCmdClearDepthStencilImage(g_cur->cmd, t->image, VK_IMAGE_LAYOUT_GENERAL, &t->pending_ds_val, 1, &r);
+        t->pending_clear_depth = 0;
+        t->pending_clear_stencil = 0;
+    }
+}
+
 static int scalable_attachment(const oa_view *view, uint32_t width, uint32_t height)
 {
     if (!view) return 1;
@@ -87,7 +108,6 @@ static void begin_rendering(oa_context *c) {
     VkRenderingAttachmentInfo col[8], dep = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
     uint32_t i, n = 0, w = 0, h = 0;
     if (c->rendering) return;
-    wait_for_render_targets(c);
     memset(col, 0, sizeof(col));
     for (i = 0; i < 8; i++) {
         col[i].sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
@@ -103,24 +123,56 @@ static void begin_rendering(oa_context *c) {
     }
     if (c->dsv) { w = c->dsv->w; h = c->dsv->h; }
     set_render_regions(c, w, h);
-    ri.renderArea.extent = c->region_extent;
-    ri.layerCount = 1;
-    ri.colorAttachmentCount = n;
-    ri.pColorAttachments = col;
+    const int full_area = (c->region_extent.width == w && c->region_extent.height == h);
+    for (i = 0; i < n; i++) {
+        if (c->rtv[i] && c->rtv[i]->tex->pending_clear_color) {
+            oa_tex *t = c->rtv[i]->tex;
+            if (full_area && t->pending_clear_level == c->rtv[i]->level) {
+                col[i].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+                col[i].clearValue.color = t->pending_color_val;
+                t->pending_clear_color = 0;
+            } else {
+                flush_pending_clear(c, t);
+            }
+        }
+    }
     VkRenderingAttachmentInfo sten;
     if (c->dsv) {
         /* A read-only depth-stencil view lets shaders sample the same image in
            this pass. Don't write it back, or the store races those reads. */
         const uint32_t ro = c->dsv->dsv_flags;
+        oa_tex *dt = c->dsv->tex;
         dep.imageView = c->dsv->view;
         dep.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
         dep.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
         sten = dep;
+        if (dt->pending_clear_depth || dt->pending_clear_stencil) {
+            if (full_area && dt->pending_clear_level == c->dsv->level &&
+                !(ro & DSV_READ_ONLY_DEPTH) && !(ro & DSV_READ_ONLY_STENCIL)) {
+                if (dt->pending_clear_depth) {
+                    dep.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+                    dep.clearValue.depthStencil.depth = dt->pending_ds_val.depth;
+                    dt->pending_clear_depth = 0;
+                }
+                if (dt->pending_clear_stencil && dt->has_stencil) {
+                    sten.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+                    sten.clearValue.depthStencil.stencil = dt->pending_ds_val.stencil;
+                    dt->pending_clear_stencil = 0;
+                }
+            } else {
+                flush_pending_clear(c, dt);
+            }
+        }
         dep.storeOp = (ro & DSV_READ_ONLY_DEPTH) ? VK_ATTACHMENT_STORE_OP_NONE : VK_ATTACHMENT_STORE_OP_STORE;
         sten.storeOp = (ro & DSV_READ_ONLY_STENCIL) ? VK_ATTACHMENT_STORE_OP_NONE : VK_ATTACHMENT_STORE_OP_STORE;
         ri.pDepthAttachment = &dep;
-        if (c->dsv->tex->has_stencil) ri.pStencilAttachment = &sten;
+        if (dt->has_stencil) ri.pStencilAttachment = &sten;
     }
+    wait_for_render_targets(c);
+    ri.renderArea.extent = c->region_extent;
+    ri.layerCount = 1;
+    ri.colorAttachmentCount = n;
+    ri.pColorAttachments = col;
     pass_begin_render(c, w, h);
     pvkCmdBeginRendering(g_cur->cmd, &ri);
     c->rendering = 1;

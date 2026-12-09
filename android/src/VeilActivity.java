@@ -34,6 +34,7 @@ import java.io.File;
 
 public final class VeilActivity extends NativeActivity {
     private static final Typeface CONTROL_LABEL_FONT = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    private static final Typeface NORMAL_LABEL_FONT = Typeface.create("sans-serif", Typeface.NORMAL);
     private static final String[] FINISHER_LABEL = {"Finish", "A"};
 
     private static native int mode();
@@ -1080,7 +1081,7 @@ public final class VeilActivity extends NativeActivity {
         }
 
         private void text(Canvas canvas, String label, float x, float y, float size, int color) {
-            paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            paint.setTypeface(NORMAL_LABEL_FONT);
             paint.setTextSize(size);
             paint.setColor(color);
             canvas.drawText(label, x, y, paint);
@@ -1212,12 +1213,25 @@ public final class VeilActivity extends NativeActivity {
             send();
         }
 
+        private boolean lastSentValid;
+        private int lastEn, lastButtons, lastLt, lastRt, lastCast, lastMx, lastMy, lastLx, lastLy;
+
+        private void sendInputIfChanged(int en, int buttons, int lt, int rt, int cast, int mx, int my, int lx, int ly) {
+            if (lastSentValid && en == lastEn && buttons == lastButtons && lt == lastLt && rt == lastRt &&
+                cast == lastCast && mx == lastMx && my == lastMy && lx == lastLx && ly == lastLy)
+                return;
+            lastSentValid = true;
+            lastEn = en; lastButtons = buttons; lastLt = lt; lastRt = rt; lastCast = cast;
+            lastMx = mx; lastMy = my; lastLx = lx; lastLy = ly;
+            input(en, buttons, lt, rt, cast, mx, my, lx, ly);
+        }
+
         private void send() {
             int buttons = 0, lt = 0, rt = 0, cast = 0;
             long now = android.os.SystemClock.uptimeMillis();
             if (lockActions != null) {
                 lock.sample(lockActions, now);
-                input(enabled ? 1 : 0, lock.buttons, 0, 0, 0, lock.boltAxis, 0, lock.pickAxis, 0);
+                sendInputIfChanged(enabled ? 1 : 0, lock.buttons, 0, 0, 0, lock.boltAxis, 0, lock.pickAxis, 0);
                 return;
             }
             for (int i = 0; i < controls.length; i++) {
@@ -1232,7 +1246,7 @@ public final class VeilActivity extends NativeActivity {
                 now - startedAt[LOOK] >= android.view.ViewConfiguration.getLongPressTimeout())
                 cameraStickPressed = true;
             if (cameraStickPressed) buttons |= RIGHT_STICK_BUTTON;
-            input(enabled ? 1 : 0, buttons, lt, rt, cast, (int)(32767*moveX), (int)(32767*moveY),
+            sendInputIfChanged(enabled ? 1 : 0, buttons, lt, rt, cast, (int)(32767*moveX), (int)(32767*moveY),
                   (int)(32767*lookX), (int)(32767*lookY));
         }
 

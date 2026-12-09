@@ -289,7 +289,7 @@ static void hdr_poll(oa_chain *chain)
 {
     static uint64_t next_poll;
     if (g_frame < next_poll) return;
-    next_poll = g_frame + 30;
+    next_poll = g_frame + 180;
     const char *root = getenv("OA_OFFLINE_ROOT");
     char path[4096];
     int enabled = 0;

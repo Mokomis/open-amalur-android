@@ -6,6 +6,7 @@ typedef struct {
     oa_state *blend, *depth, *raster;
     uint32_t topology;
     VkFormat rt[8], ds;
+    uint32_t use_regions;
 } pipe_key;
 
 typedef struct { oa_shader *vs, *ps; VkPipelineLayout layout; VkDescriptorSetLayout dsl; int used; } prog_entry;
@@ -118,11 +119,11 @@ static VkPipeline build_pipeline(const pipe_key *k, VkPipelineLayout layout, VkP
     memset(st, 0, sizeof(st));
     st[0].sType = st[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     st[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
-    st[0].module = k->vs->module;
+    st[0].module = shader_module_for(k->vs, (int)k->use_regions);
     st[0].pName = "main";
     if (k->ps) {
         st[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
-        st[1].module = k->ps->module;
+        st[1].module = shader_module_for(k->ps, (int)k->use_regions);
         st[1].pName = "main";
     }
     /* Vertex attributes: the layout's elements matched to the shader's inputs by semantic. */

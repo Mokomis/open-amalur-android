@@ -378,12 +378,12 @@ static void k_ReadFile(X86Ctx *ctx)
     RtFile *f = rt_handle_data(h, RT_H_FILE);
     if (h == 0x10) { if (pread) st32(pread, 0); RET(1); return; } /* stdin: empty */
     if (!f || f->fd < 0) { set_error(6); RET(0); return; }
-    if (ovl) host_seek(f->fd, (int64_t)(((uint64_t)ld32(ovl + 12) << 32) | ld32(ovl + 8)), 0);
+    int64_t ovl_off = ovl ? (int64_t)(((uint64_t)ld32(ovl + 12) << 32) | ld32(ovl + 8)) : 0;
     static const char *hitch;
     static int hitch_read;
     if (!hitch_read) { hitch = getenv("ME_PC_HITCH"); hitch_read = 1; }
     uint64_t io_start = hitch ? host_ticks_ns() : 0;
-    int64_t r = n ? host_read(f->fd, rt_ptr(buf), n) : 0;
+    int64_t r = !n ? 0 : (ovl ? host_pread(f->fd, rt_ptr(buf), n, ovl_off) : host_read(f->fd, rt_ptr(buf), n));
     if (hitch) {
         /* Per second, not synchronised: a rough picture of the streaming load. */
         static uint64_t window, bytes, longest, total;
