@@ -1,6 +1,17 @@
 /* Reference CPUID(1).EAX = 0x00a60f12; generated from CPU instructions. */
+#ifndef OA_SSE_PROFILE_H
+#define OA_SSE_PROFILE_H
+#include <stdint.h>
 #define OA_APPROX_SHIFT_0 11
-static const uint32_t oa_approx_0[4096] = {
+#define OA_APPROX_SHIFT_1 11
+#define OA_APPROX_SHIFT_2 11
+#if defined(OA_SSE_PROFILE_STATIC) || defined(OA_SSE_PROFILE_DEFINE)
+#if defined(OA_SSE_PROFILE_STATIC)
+#define OA_APPROX_STORAGE static const
+#else
+#define OA_APPROX_STORAGE __attribute__((visibility("hidden"))) const
+#endif
+OA_APPROX_STORAGE uint32_t oa_approx_0[4096] = {
 0x3f7ff000u,0x3f7fe000u,0x3f7fd800u,0x3f7fc800u,0x3f7fb800u,0x3f7fa800u,0x3f7f9800u,0x3f7f8800u,
 0x3f7f7800u,0x3f7f6800u,0x3f7f6000u,0x3f7f5000u,0x3f7f4000u,0x3f7f3000u,0x3f7f2000u,0x3f7f1000u,
 0x3f7ef000u,0x3f7ee000u,0x3f7ed800u,0x3f7ec800u,0x3f7eb800u,0x3f7ea800u,0x3f7e9800u,0x3f7e8800u,
@@ -514,8 +525,7 @@ static const uint32_t oa_approx_0[4096] = {
 0x3f004000u,0x3f004000u,0x3f003800u,0x3f003800u,0x3f003000u,0x3f003000u,0x3f002800u,0x3f002000u,
 0x3f002000u,0x3f001800u,0x3f001800u,0x3f001000u,0x3f001000u,0x3f000800u,0x3f000800u,0x3f000000u,
 };
-#define OA_APPROX_SHIFT_1 11
-static const uint32_t oa_approx_1[4096] = {
+OA_APPROX_STORAGE uint32_t oa_approx_1[4096] = {
 0x3f7ff800u,0x3f7ff000u,0x3f7fe800u,0x3f7fe000u,0x3f7fd800u,0x3f7fd000u,0x3f7fc800u,0x3f7fc000u,
 0x3f7fc000u,0x3f7fb800u,0x3f7fb000u,0x3f7fa800u,0x3f7fa000u,0x3f7f9800u,0x3f7f9000u,0x3f7f8800u,
 0x3f7f7800u,0x3f7f7000u,0x3f7f6800u,0x3f7f6000u,0x3f7f5800u,0x3f7f5000u,0x3f7f4800u,0x3f7f4000u,
@@ -1029,8 +1039,7 @@ static const uint32_t oa_approx_1[4096] = {
 0x3f353000u,0x3f353000u,0x3f353000u,0x3f352800u,0x3f352800u,0x3f352800u,0x3f352000u,0x3f352000u,
 0x3f351800u,0x3f351800u,0x3f351800u,0x3f351000u,0x3f351000u,0x3f351000u,0x3f350800u,0x3f350800u,
 };
-#define OA_APPROX_SHIFT_2 11
-static const uint32_t oa_approx_2[4096] = {
+OA_APPROX_STORAGE uint32_t oa_approx_2[4096] = {
 0x3f350000u,0x3f34f800u,0x3f34f800u,0x3f34f000u,0x3f34e800u,0x3f34e800u,0x3f34e000u,0x3f34d800u,
 0x3f34d800u,0x3f34d000u,0x3f34c800u,0x3f34c800u,0x3f34c000u,0x3f34b800u,0x3f34b800u,0x3f34b000u,
 0x3f34a800u,0x3f34a000u,0x3f34a000u,0x3f349800u,0x3f349000u,0x3f349000u,0x3f348800u,0x3f348000u,
@@ -1544,3 +1553,10 @@ static const uint32_t oa_approx_2[4096] = {
 0x3f002000u,0x3f002000u,0x3f001800u,0x3f001800u,0x3f001800u,0x3f001800u,0x3f001000u,0x3f001000u,
 0x3f001000u,0x3f001000u,0x3f000800u,0x3f000800u,0x3f000800u,0x3f000800u,0x3f000000u,0x3f000000u,
 };
+#undef OA_APPROX_STORAGE
+#else
+extern __attribute__((visibility("hidden"))) const uint32_t oa_approx_0[4096];
+extern __attribute__((visibility("hidden"))) const uint32_t oa_approx_1[4096];
+extern __attribute__((visibility("hidden"))) const uint32_t oa_approx_2[4096];
+#endif
+#endif

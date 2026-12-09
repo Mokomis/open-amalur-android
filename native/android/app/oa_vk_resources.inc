@@ -59,11 +59,52 @@ static VkImageAspectFlags tex_aspect(const oa_tex *t) {
     return t->is_depth ? (VK_IMAGE_ASPECT_DEPTH_BIT | (t->has_stencil ? VK_IMAGE_ASPECT_STENCIL_BIT : 0)) : VK_IMAGE_ASPECT_COLOR_BIT;
 }
 
+static void transition_tex(VkCommandBuffer cmd, oa_tex *t, VkImageLayout target) {
+    if (!t || !t->image || t->layout == target) return;
+    image_layout(cmd, t->image, tex_aspect(t), t->layout, target);
+    t->layout = target;
+}
+
+static int is_typeless_dxgi(uint32_t fmt) {
+    switch (fmt) {
+    case 1: case 9: case 15: case 19: case 23: case 27: case 33: case 39:
+    case 44: case 48: case 53: case 60: case 70: case 73: case 76: case 79:
+    case 82: case 90: case 92:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+static int srgb_pair(VkFormat f, VkFormat pair[2]) {
+    switch (f) {
+    case VK_FORMAT_R8G8B8A8_UNORM: case VK_FORMAT_R8G8B8A8_SRGB:
+        pair[0] = VK_FORMAT_R8G8B8A8_UNORM; pair[1] = VK_FORMAT_R8G8B8A8_SRGB; return 1;
+    case VK_FORMAT_B8G8R8A8_UNORM: case VK_FORMAT_B8G8R8A8_SRGB:
+        pair[0] = VK_FORMAT_B8G8R8A8_UNORM; pair[1] = VK_FORMAT_B8G8R8A8_SRGB; return 1;
+    case VK_FORMAT_BC1_RGBA_UNORM_BLOCK: case VK_FORMAT_BC1_RGBA_SRGB_BLOCK:
+        pair[0] = VK_FORMAT_BC1_RGBA_UNORM_BLOCK; pair[1] = VK_FORMAT_BC1_RGBA_SRGB_BLOCK; return 1;
+    case VK_FORMAT_BC2_UNORM_BLOCK: case VK_FORMAT_BC2_SRGB_BLOCK:
+        pair[0] = VK_FORMAT_BC2_UNORM_BLOCK; pair[1] = VK_FORMAT_BC2_SRGB_BLOCK; return 1;
+    case VK_FORMAT_BC3_UNORM_BLOCK: case VK_FORMAT_BC3_SRGB_BLOCK:
+        pair[0] = VK_FORMAT_BC3_UNORM_BLOCK; pair[1] = VK_FORMAT_BC3_SRGB_BLOCK; return 1;
+    default:
+        return 0;
+    }
+}
+
 static int make_texture_image(oa_tex *t, VkImageUsageFlags usage, VkImageCreateFlags flags,
                               VkImageType type) {
     VkImageCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
+    VkImageFormatListCreateInfo fl = {VK_STRUCTURE_TYPE_IMAGE_FORMAT_LIST_CREATE_INFO};
+    VkFormat pair[2];
     VkMemoryRequirements r;
     VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
+    if ((flags & VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT) && !is_typeless_dxgi(t->fmt) && srgb_pair(t->vkfmt, pair)) {
+        fl.viewFormatCount = 2;
+        fl.pViewFormats = pair;
+        ci.pNext = &fl;
+    }
     ci.flags = flags;
     ci.imageType = type;
     ci.format = t->vkfmt;
@@ -76,6 +117,7 @@ static int make_texture_image(oa_tex *t, VkImageUsageFlags usage, VkImageCreateF
     ci.tiling = VK_IMAGE_TILING_OPTIMAL;
     ci.usage = usage;
     ci.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    t->layout = VK_IMAGE_LAYOUT_UNDEFINED;
     if (pvkCreateImage(g_dev, &ci, NULL, &t->image)) return 0;
     pvkGetImageMemoryRequirements(g_dev, t->image, &r);
     ai.allocationSize = r.size;
@@ -107,12 +149,13 @@ static uint64_t initial_texture_bytes(const oa_tex *t)
     return layer_bytes*t->layers;
 }
 
-static void record_initial_texture(VkCommandBuffer command, const oa_tex *t,
+static void record_initial_texture(VkCommandBuffer command, oa_tex *t,
                                    const oa_init *init, const vk_buffer *staging)
 {
     VkImageAspectFlags aspect=tex_aspect(t);
-    image_layout(command,t->image,aspect,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_GENERAL);
+    VkImageLayout final_layout = t->is_depth ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     if (init) {
+        image_layout(command,t->image,aspect,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
         uint32_t offset=0;
         for (uint32_t layer=0, sub=0; layer<t->layers; ++layer) {
             for (uint32_t mip=0; mip<t->mips; ++mip, ++sub) {
@@ -136,7 +179,7 @@ static void record_initial_texture(VkCommandBuffer command, const oa_tex *t,
                 copy.imageSubresource.baseArrayLayer=layer;
                 copy.imageSubresource.layerCount=1;
                 copy.imageExtent=(VkExtent3D){w,h,depth};
-                pvkCmdCopyBufferToImage(command,staging->buf,t->image,VK_IMAGE_LAYOUT_GENERAL,1,&copy);
+                pvkCmdCopyBufferToImage(command,staging->buf,t->image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,1,&copy);
                 offset+=(uint32_t)(plane*depth);
             }
         }
@@ -147,8 +190,11 @@ static void record_initial_texture(VkCommandBuffer command, const oa_tex *t,
             if (pvkFlushMappedMemoryRanges(g_dev,1,&range) != VK_SUCCESS)
                 rt_fatal("flush initial texture staging buffer failed");
         }
+        image_layout(command,t->image,aspect,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,final_layout);
+    } else {
+        image_layout(command,t->image,aspect,VK_IMAGE_LAYOUT_UNDEFINED,final_layout);
     }
-    barrier_all(command);
+    t->layout = final_layout;
 }
 
 static HRESULT create_texture(const uint32_t *desc, const oa_init *init, oa_tex **out, int is3d) {
@@ -183,7 +229,11 @@ static HRESULT create_texture(const uint32_t *desc, const oa_init *init, oa_tex 
         fi = dx_format(t->fmt);
         t->vkfmt = fi.vk; t->block = fi.block; t->bytes = fi.bytes;
         check_format(t->fmt, 0, (bind & 0x20) != 0, t->w, t->h, t->mips);
-        flags |= VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT;
+        {
+            VkFormat pair[2];
+            if (is_typeless_dxgi(t->fmt) || srgb_pair(t->vkfmt, pair))
+                flags |= VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT;
+        }
         if (bind & 0x20) usage |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     }
     usage |= VK_IMAGE_USAGE_SAMPLED_BIT;
