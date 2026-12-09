@@ -2,6 +2,7 @@
 #include "veil_environment.h"
 #include "../veil-waterfall/waterfall_state.h"
 #include "../veil-dialogue-circle/veil_dialogue_touch.h"
+#include "../../shared/barghest_mount.h"
 /* UTF-16 guest profile API. Reads retail files; writes only the existing overlay. */
 #include <pthread.h>
 #include <unistd.h>
@@ -58,6 +59,8 @@ static void ini_write(X86Ctx*ctx){char*section=ini_wide_string(ARG(0)),*key=ini_
     if (handled < 0) handled = veil_waterfall_command(section, key, value);
     if (handled < 0) handled = veil_dialogue_command(section, key, value);
     if (handled < 0) handled = veil_tablet_command(section, key, value);
+    if (key && value && !strcasecmp(section, "DEFAULT") && !strcasecmp(key, "VeilTabletHud"))
+        oa_barghest_mount_tick(ctx, value[0] == '1');
     if (handled < 0)
         handled = veil_transmog_command(ctx, section, key, value);
     if (handled < 0)

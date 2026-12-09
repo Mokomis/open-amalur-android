@@ -547,16 +547,31 @@ JNI_API(titleVisible)(JNIEnv *env, jclass type)
     return veil_title_is_visible();
 }
 
+JNI_API(mountJump)(JNIEnv *env, jclass type)
+{
+    (void)env;
+    (void)type;
+    extern int oa_barghest_mount_jump(void);
+    return oa_barghest_mount_jump();
+}
+
 JNI_API(input)(JNIEnv *env, jclass type, jint on, jint buttons, jint lt, jint rt, jint cast,
                jint lx, jint ly, jint rx, jint ry)
 {
     (void)env;
     (void)type;
+    extern int oa_barghest_mount_is_active(void);
+    extern int oa_barghest_mount_jump(void);
+    static bool prev_touch_run;
     pthread_mutex_lock(&pad_mutex);
     touch_run = on && (buttons & VEIL_TOUCH_RUN);
     touch_interact = on && (buttons & VEIL_PAD_A);
     buttons &= ~VEIL_TOUCH_RUN;
-    if (touch_run) buttons |= atomic_load(&sprint_on_stick) ? VEIL_PAD_LS : VEIL_PAD_A;
+    bool mounted = oa_barghest_mount_is_active() != 0;
+    if (touch_run && !prev_touch_run && mounted)
+        oa_barghest_mount_jump();
+    prev_touch_run = touch_run;
+    if (touch_run && !mounted) buttons |= atomic_load(&sprint_on_stick) ? VEIL_PAD_LS : VEIL_PAD_A;
     if (!on) {
         run_sample = (VeilRunSample){0};
         atomic_store(&veil_run_filter_active, false);
@@ -710,6 +725,16 @@ HIDDEN uint32_t veil_trace_pad_get(uint32_t index, uint8_t state[16])
     uint32_t status = veil_stock_pad_get(index, state);
     if (index != 0)
         return status;
+    extern int oa_barghest_mount_is_active(void);
+    extern void oa_barghest_mount_toggle(void);
+    extern void oa_barghest_mount_cycle_dir(int delta);
+    extern void oa_barghest_mount_set_move_input(int level);
+    extern int oa_barghest_mount_jump(void);
+    extern int oa_barghest_mount_is_jumping(void);
+    static bool mount_combo_held;
+    static bool mount_cycle_next_held;
+    static bool mount_cycle_prev_held;
+    static bool mount_jump_held;
     uint16_t buttons = 0;
     int16_t sticks[4] = {0};
     if (!status) {
@@ -726,14 +751,67 @@ HIDDEN uint32_t veil_trace_pad_get(uint32_t index, uint8_t state[16])
                 atomic_store(&extra_context, VEIL_NO_CONTEXT);
                 pthread_mutex_unlock(&pad_mutex);
             }
+            bool combo = (buttons & 0x00C0u) == 0x00C0u;
+            if (combo && !mount_combo_held) oa_barghest_mount_toggle();
+            mount_combo_held = combo;
+            if (combo) {
+                buttons &= (uint16_t)~0x00C0u;
+                memcpy(state + 4, &buttons, sizeof(buttons));
+            }
+            bool cycle_next = (buttons & 0x0048u) == 0x0048u; /* L3 + D-Pad Right */
+            if (cycle_next && !mount_cycle_next_held) oa_barghest_mount_cycle_dir(1);
+            mount_cycle_next_held = cycle_next;
+            if (cycle_next) {
+                buttons &= (uint16_t)~0x0048u;
+                memcpy(state + 4, &buttons, sizeof(buttons));
+            }
+            bool cycle_prev = (buttons & 0x0044u) == 0x0044u; /* L3 + D-Pad Left */
+            if (cycle_prev && !mount_cycle_prev_held) oa_barghest_mount_cycle_dir(-1);
+            mount_cycle_prev_held = cycle_prev;
+            if (cycle_prev) {
+                buttons &= (uint16_t)~0x0044u;
+                memcpy(state + 4, &buttons, sizeof(buttons));
+            }
+            int stick_mag = abs((int)sticks[0]) > abs((int)sticks[1])
+                            ? abs((int)sticks[0]) : abs((int)sticks[1]);
+            oa_barghest_mount_set_move_input(stick_mag > 14000 ? 2 : (stick_mag > 4096 ? 1 : 0));
+            bool jump_btn = oa_barghest_mount_is_active() && (buttons & 0x1000u) != 0;
+            if (jump_btn && !mount_jump_held) oa_barghest_mount_jump();
+            mount_jump_held = jump_btn;
+            bool jumping = oa_barghest_mount_is_jumping() != 0;
+            if (jumping && sticks[0] > -4096 && sticks[0] < 4096 && sticks[1] > -4096 && sticks[1] < 4096) {
+                sticks[1] = 32767;
+                memcpy(state + 8, sticks, sizeof(sticks));
+            }
+            if (jumping || (oa_barghest_mount_is_active() &&
+                (sticks[0] < -8192 || sticks[0] > 8192 || sticks[1] < -8192 || sticks[1] > 8192))) {
+                state[5] |= 0x10;
+            }
+            return status;
+        }
+        mount_combo_held = false;
+        mount_cycle_next_held = false;
+        mount_cycle_prev_held = false;
+        mount_jump_held = false;
+        oa_barghest_mount_set_move_input(0);
+        if (oa_barghest_mount_is_jumping()) {
+            sticks[1] = 32767;
+            memcpy(state + 8, sticks, sizeof(sticks));
+            state[5] |= 0x10;
             return status;
         }
         if (!atomic_load(&enabled) || atomic_load(&controller_active))
             return status;
     }
+
     // Present a neutral virtual pad even before the touch overlay starts.
     pthread_mutex_lock(&pad_mutex);
-    VeilContextRequest context = veil_sample_run(&run_sample, touch_run, touch_interact,
+    bool jumping = oa_barghest_mount_is_jumping() != 0;
+    int touch_mag = abs((int)pad.lx) > abs((int)pad.ly) ? abs((int)pad.lx) : abs((int)pad.ly);
+    oa_barghest_mount_set_move_input(jumping ? 2 : (touch_mag > 14000 ? 2 : (touch_mag > 4096 ? 1 : 0)));
+    bool mount_run = jumping || (oa_barghest_mount_is_active() &&
+                     (pad.lx < -8192 || pad.lx > 8192 || pad.ly < -8192 || pad.ly > 8192));
+    VeilContextRequest context = veil_sample_run(&run_sample, touch_run || mount_run, touch_interact,
                                                 (pad.buttons & VEIL_PAD_LS) != 0, finisher_active);
     atomic_store(&veil_run_filter_active, run_sample.run_owns_face);
     if (context != VEIL_NO_CONTEXT) atomic_store(&extra_context, context);
@@ -748,8 +826,12 @@ HIDDEN uint32_t veil_trace_pad_get(uint32_t index, uint8_t state[16])
     }
     memcpy(state, &packet, sizeof(packet));
     memcpy(state + 4, &pad, sizeof(pad));
+    if (jumping && pad.lx > -4096 && pad.lx < 4096 && pad.ly > -4096 && pad.ly < 4096) {
+        int16_t fwd_ly = 32767;
+        memcpy(state + 10, &fwd_ly, sizeof(fwd_ly));
+    }
     memcpy(state + 12, &rx, sizeof(rx));
-    if (finisher_active) state[5] |= 0x10;
+    if (finisher_active || mount_run) state[5] |= 0x10;
     pthread_mutex_unlock(&pad_mutex);
     return 0;
 }

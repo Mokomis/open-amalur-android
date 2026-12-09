@@ -297,6 +297,20 @@ static void app_cmd(struct android_app *app, int32_t cmd)
                 __android_log_print(ANDROID_LOG_ERROR, "OpenAmalur",
                                     "engine thread creation failed %d", rc);
         }
+    } else if ((cmd == APP_CMD_WINDOW_RESIZED || cmd == APP_CMD_CONFIG_CHANGED) && app->window) {
+        int new_w = ANativeWindow_getWidth(app->window);
+        int new_h = ANativeWindow_getHeight(app->window);
+        game_window_size(app->activity, &new_w, &new_h);
+        if (new_w > 0 && new_h > 0 && (new_w != display_width || new_h != display_height)) {
+            pthread_mutex_lock(&oa_window_state.mutex);
+            configure_drawable(app);
+            oa_window_publish_locked(app->window);
+            pthread_mutex_unlock(&oa_window_state.mutex);
+            __android_log_print(ANDROID_LOG_INFO, "OpenAmalur",
+                                "WINDOW resized display=%dx%d game=%dx%d",
+                                display_width, display_height,
+                                oa_android_width(), oa_android_height());
+        }
     } else if (cmd == APP_CMD_TERM_WINDOW) {
         lifecycle_window = 0;
         refresh_foreground();

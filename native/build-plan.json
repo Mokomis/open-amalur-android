@@ -7271,6 +7271,24 @@
         "-I",
         "native/android/app"
       ]
+    },
+    {
+      "output": "barghest_mount.o",
+      "source": "native/shared/barghest_mount.c",
+      "flags": [
+        "--target=aarch64-linux-android29",
+        "-march=armv8-a",
+        "-O2",
+        "-fPIC",
+        "-fno-emulated-tls",
+        "-g0",
+        "-I",
+        "native/runtime",
+        "-I",
+        "native/android/app",
+        "-I",
+        "native/shared"
+      ]
     }
   ],
   "link": [
