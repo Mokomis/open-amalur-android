@@ -24,6 +24,29 @@ Veil draws visual inspiration from other interfaces, including Edge for Skyrim. 
 
 Special thanks to **oblivium-beep for the continued help with touch ui testing!**
 
+## Mounts (The Mount Update)
+
+Open Amalur adds **4 rideable mounts** with distinct travel speeds, saddle spine sway, forward pounce leaping, seamless live mount swapping, and mid-back angled weapon holstering so back weapons stay clear of your mount.
+
+| Mount | Speed Increase | Notes |
+| --- | --- | --- |
+| **Barghest** | **+60%** (`160%` speed) | Fastest mount |
+| **Stag** | **+40%** (`140%` speed) | Fast, tall stride |
+| **Wolf** | **+25%** (`125%` speed) | Balanced + forward pounce leap |
+| **Bear** | **+5%** (`105%` speed) | Heavy mount |
+
+### Mount controls
+
+- **Touch:** Tap **`Mounts`** on the HUD to open the inline picker (**`Stag | Wolf | Barghest | Bear`** + **`Dismount`** when riding). Tap any mount to summon or swap live; tap **`Run/Leap`** while mounted to leap.
+- **Controller:** Press **`L3 + R3`** (click both sticks) to mount or dismount · **`L3 + D-Pad Left / Right`** to cycle previous / next mount · **`A`** while mounted to leap.
+- **Keyboard:** Press **`H`** to mount or dismount · **`J`** to cycle mounts · **`Space`** while mounted to leap.
+
+| Stag (+40%) | Wolf (+25%) |
+| :---: | :---: |
+| ![Stag Mount](screenshots/mount-stag.jpg) | ![Wolf Mount](screenshots/mount-wolf.jpg) |
+| **Barghest (+60%)** | **Bear (+5%)** |
+| ![Barghest Mount](screenshots/mount-barghest.jpg) | ![Bear Mount](screenshots/mount-bear.jpg) |
+
 ### Minimum Android requirements
 
 - **64-bit Arm and Android 13 or newer** for gameplay with the system Vulkan driver. The APK targets `arm64-v8a`. The setup screen itself requires Android 11 or newer. [Android Vulkan support](https://developer.android.com/games/develop/vulkan/native-engine-support#determine-the-available-vulkan-api-version)

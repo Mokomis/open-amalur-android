@@ -310,7 +310,7 @@ static void rotate_attached_weapon_fab(uint32_t base, uint32_t count)
     /* Rotate around local Y (normal to the player's back) so any back-sheathed
      * weapon lays horizontally left-to-right across the mid-back. */
     float qrot[4];
-    quat_axis_angle(0.0f, 1.0f, 0.0f, 98.0f, qrot);
+    quat_axis_angle(0.0f, 1.0f, 0.0f, 84.0f, qrot);
     float cq[4] = { -qrot[0], -qrot[1], -qrot[2], qrot[3] };
     for (uint32_t i = 0; i < count; ++i) {
         uint32_t bone_xf = base + i * MOUNT_BONE_STRIDE;
