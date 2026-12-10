@@ -88,7 +88,7 @@ static int waterfall_capture(WaterfallFrame *frame, oa_tex *back, VkRect2D rect,
                         0, VK_IMAGE_TYPE_2D) || !hdr_texture_view(scratch))
             return 0;
         VkDescriptorImageInfo bindings[] = {
-            {waterfall_sampler, scratch->hdr_view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
+            {waterfall_sampler, scratch->hdr_view, VK_IMAGE_LAYOUT_GENERAL},
             {waterfall_sampler, waterfall_texture->hdr_view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
         };
         hdr_write_images(frame->set, bindings, 2);
@@ -100,11 +100,11 @@ static int waterfall_capture(WaterfallFrame *frame, oa_tex *back, VkRect2D rect,
         .dstSubresource = layer,
         .extent = {rect.extent.width, rect.extent.height, 1},
     };
-    transition_tex(cmd, back, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-    transition_tex(cmd, scratch, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-    pvkCmdCopyImage(cmd, back->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                    scratch->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
-    transition_tex(cmd, scratch, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    transition_tex(cmd, back, VK_IMAGE_LAYOUT_GENERAL);
+    transition_tex(cmd, scratch, VK_IMAGE_LAYOUT_GENERAL);
+    barrier_all(cmd);
+    pvkCmdCopyImage(cmd, back->image, VK_IMAGE_LAYOUT_GENERAL,
+                    scratch->image, VK_IMAGE_LAYOUT_GENERAL, 1, &copy);
     return 1;
 }
 
@@ -158,11 +158,11 @@ static void oa_waterfall_render(oa_chain *chain, oa_frame *frame, oa_context *co
                       FALL_WIDTH * 4, 0, 0, FALL_WIDTH, FALL_HEIGHT, context);
         waterfall_uploaded = index;
     }
-    transition_tex(cmd, back, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    transition_tex(cmd, back, VK_IMAGE_LAYOUT_GENERAL);
     transition_tex(cmd, waterfall_texture, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     const VkRenderingAttachmentInfo target = {
         .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
-        .imageView = back->hdr_view, .imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        .imageView = back->hdr_view, .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
         .loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
     };
     const VkRenderingInfo rendering = {

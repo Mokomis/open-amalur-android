@@ -7,27 +7,6 @@ static void end_rendering(oa_context *c) {
     }
 }
 
-static void flush_pending_clear(oa_context *c, oa_tex *t) {
-    if (!t || (!t->pending_clear_color && !t->pending_clear_depth && !t->pending_clear_stencil))
-        return;
-    end_rendering(c);
-    transition_tex(g_cur->cmd, t, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-    if (t->pending_clear_color) {
-        VkImageSubresourceRange r = {VK_IMAGE_ASPECT_COLOR_BIT, t->pending_clear_level, 1, 0, 1};
-        pvkCmdClearColorImage(g_cur->cmd, t->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &t->pending_color_val, 1, &r);
-        t->pending_clear_color = 0;
-    }
-    if (t->pending_clear_depth || t->pending_clear_stencil) {
-        VkImageSubresourceRange r = {0, t->pending_clear_level, 1, 0, 1};
-        r.aspectMask = (t->pending_clear_depth ? VK_IMAGE_ASPECT_DEPTH_BIT : 0) |
-                       ((t->pending_clear_stencil && t->has_stencil) ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
-        if (r.aspectMask)
-            pvkCmdClearDepthStencilImage(g_cur->cmd, t->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &t->pending_ds_val, 1, &r);
-        t->pending_clear_depth = 0;
-        t->pending_clear_stencil = 0;
-    }
-}
-
 static int scalable_attachment(const oa_view *view, uint32_t width, uint32_t height)
 {
     if (!view) return 1;
@@ -92,11 +71,12 @@ static void wait_for_render_targets(oa_context *c)
         .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT,
         .dstAccessMask = VK_ACCESS_SHADER_READ_BIT |
             VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
-            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT |
+            VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
     };
     VkPipelineStageFlags destination = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
         VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT |
-        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT;
     c->rendering_waits_for_vertex = vertex_reads_render_target(c);
     if (c->rendering_waits_for_vertex) destination |= VK_PIPELINE_STAGE_VERTEX_SHADER_BIT;
     pvkCmdPipelineBarrier(g_cur->cmd, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, destination,
@@ -111,7 +91,7 @@ static void begin_rendering(oa_context *c) {
     memset(col, 0, sizeof(col));
     for (i = 0; i < 8; i++) {
         col[i].sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-        col[i].imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+        col[i].imageLayout = VK_IMAGE_LAYOUT_GENERAL;
         col[i].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
         col[i].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
         if (c->rtv[i]) {
@@ -123,21 +103,9 @@ static void begin_rendering(oa_context *c) {
     }
     if (c->dsv) { w = c->dsv->w; h = c->dsv->h; }
     set_render_regions(c, w, h);
-    const int full_area = (c->region_extent.width == w && c->region_extent.height == h);
     for (i = 0; i < n; i++) {
-        if (c->rtv[i]) {
-            oa_tex *t = c->rtv[i]->tex;
-            if (t->pending_clear_color) {
-                if (full_area && t->pending_clear_level == c->rtv[i]->level) {
-                    col[i].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-                    col[i].clearValue.color = t->pending_color_val;
-                    t->pending_clear_color = 0;
-                } else {
-                    flush_pending_clear(c, t);
-                }
-            }
-            transition_tex(g_cur->cmd, t, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-        }
+        if (c->rtv[i])
+            transition_tex(g_cur->cmd, c->rtv[i]->tex, VK_IMAGE_LAYOUT_GENERAL);
     }
     VkRenderingAttachmentInfo sten;
     if (c->dsv) {
@@ -145,31 +113,11 @@ static void begin_rendering(oa_context *c) {
            this pass. Don't write it back, or the store races those reads. */
         const uint32_t ro = c->dsv->dsv_flags;
         oa_tex *dt = c->dsv->tex;
-        VkImageLayout dlayout = ((ro & DSV_READ_ONLY_DEPTH) && (!dt->has_stencil || (ro & DSV_READ_ONLY_STENCIL)))
-            ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL
-            : VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
         dep.imageView = c->dsv->view;
-        dep.imageLayout = dlayout;
+        dep.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
         dep.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
         sten = dep;
-        if (dt->pending_clear_depth || dt->pending_clear_stencil) {
-            if (full_area && dt->pending_clear_level == c->dsv->level &&
-                !(ro & DSV_READ_ONLY_DEPTH) && !(ro & DSV_READ_ONLY_STENCIL)) {
-                if (dt->pending_clear_depth) {
-                    dep.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-                    dep.clearValue.depthStencil.depth = dt->pending_ds_val.depth;
-                    dt->pending_clear_depth = 0;
-                }
-                if (dt->pending_clear_stencil && dt->has_stencil) {
-                    sten.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-                    sten.clearValue.depthStencil.stencil = dt->pending_ds_val.stencil;
-                    dt->pending_clear_stencil = 0;
-                }
-            } else {
-                flush_pending_clear(c, dt);
-            }
-        }
-        transition_tex(g_cur->cmd, dt, dlayout);
+        transition_tex(g_cur->cmd, dt, VK_IMAGE_LAYOUT_GENERAL);
         dep.storeOp = (ro & DSV_READ_ONLY_DEPTH) ? VK_ATTACHMENT_STORE_OP_NONE : VK_ATTACHMENT_STORE_OP_STORE;
         sten.storeOp = (ro & DSV_READ_ONLY_STENCIL) ? VK_ATTACHMENT_STORE_OP_NONE : VK_ATTACHMENT_STORE_OP_STORE;
         ri.pDepthAttachment = &dep;

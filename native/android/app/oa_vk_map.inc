@@ -117,7 +117,6 @@ static void upload_region(oa_tex *t, uint32_t sub, const uint8_t *src, uint32_t 
     uint8_t *dst;
     VkBufferImageCopy r = {0};
     end_rendering(c);
-    flush_pending_clear(c, t);
     dst = ring_alloc(pitch * rows, &buf, &off);
     for (y = 0; y < rows; y++) memcpy(dst + (uint64_t)y * pitch, src + (uint64_t)y * row, pitch);
     r.bufferOffset = off;
@@ -130,9 +129,11 @@ static void upload_region(oa_tex *t, uint32_t sub, const uint8_t *src, uint32_t 
     r.imageExtent.width = w;
     r.imageExtent.height = h;
     r.imageExtent.depth = 1;
-    transition_tex(g_cur->cmd, t, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-    pvkCmdCopyBufferToImage(g_cur->cmd, buf, t->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &r);
-    transition_tex(g_cur->cmd, t, t->is_depth ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    transition_tex(g_cur->cmd, t, t->is_rt ? VK_IMAGE_LAYOUT_GENERAL : VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    barrier_all(g_cur->cmd);
+    pvkCmdCopyBufferToImage(g_cur->cmd, buf, t->image, t->layout, 1, &r);
+    transition_tex(g_cur->cmd, t, t->is_rt ? VK_IMAGE_LAYOUT_GENERAL : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    barrier_all(g_cur->cmd);
     if (t->region_level && !sub && !dx && !dy && w == t->w && h == t->h)
         set_texture_region(t, OA_RESOLUTION_FULL);
 }
@@ -173,8 +174,6 @@ static void COM c_copy_subresource(oa_context *c, obj *dst, UINT dsub, UINT x, U
         VkImageCopy r = {0};
         uint32_t smip = ssub % s->mips, dmip = dsub % d->mips;
         end_rendering(c);
-        flush_pending_clear(c, s);
-        flush_pending_clear(c, d);
         r.srcSubresource.aspectMask = r.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
         r.srcSubresource.mipLevel = smip;
         r.srcSubresource.baseArrayLayer = ssub / s->mips;
@@ -189,14 +188,12 @@ static void COM c_copy_subresource(oa_context *c, obj *dst, UINT dsub, UINT x, U
         r.extent.width = box ? box[3] - box[0] : mip_dim(s->w, smip);
         r.extent.height = box ? box[4] - box[1] : mip_dim(s->h, smip);
         r.extent.depth = 1;
-        if (s == d) {
-            transition_tex(g_cur->cmd, s, VK_IMAGE_LAYOUT_GENERAL);
-            pvkCmdCopyImage(g_cur->cmd, s->image, VK_IMAGE_LAYOUT_GENERAL, d->image, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-        } else {
-            transition_tex(g_cur->cmd, s, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-            transition_tex(g_cur->cmd, d, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-            pvkCmdCopyImage(g_cur->cmd, s->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, d->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &r);
-        }
+        transition_tex(g_cur->cmd, s, VK_IMAGE_LAYOUT_GENERAL);
+        transition_tex(g_cur->cmd, d, VK_IMAGE_LAYOUT_GENERAL);
+        barrier_all(g_cur->cmd);
+        pvkCmdCopyImage(g_cur->cmd, s->image, VK_IMAGE_LAYOUT_GENERAL, d->image, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+        if (!s->is_rt) transition_tex(g_cur->cmd, s, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        if (!d->is_rt) transition_tex(g_cur->cmd, d, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
         barrier_all(g_cur->cmd);
         if (!dsub && !ssub && !x && !y && !box && d->w == s->w && d->h == s->h)
             set_texture_region(d, s->region_level);
@@ -206,34 +203,30 @@ static void COM c_copy_subresource(oa_context *c, obj *dst, UINT dsub, UINT x, U
 }
 
 static void COM c_clear_rtv(oa_context *c, oa_view *v, const float *col) {
+    VkClearColorValue cv;
+    VkImageSubresourceRange r = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
     if (!v || !v->tex->image) return;
     end_rendering(c);
-    oa_tex *t = v->tex;
-    if (t->pending_clear_color && t->pending_clear_level != v->level)
-        flush_pending_clear(c, t);
-    t->pending_clear_color = 1;
-    t->pending_clear_level = v->level;
-    memcpy(t->pending_color_val.float32, col, 16);
-    if (!v->level) set_texture_region(t, OA_RESOLUTION_FULL);
+    transition_tex(g_cur->cmd, v->tex, VK_IMAGE_LAYOUT_GENERAL);
+    memcpy(cv.float32, col, 16);
+    r.baseMipLevel = v->level;
+    barrier_all(g_cur->cmd);
+    pvkCmdClearColorImage(g_cur->cmd, v->tex->image, VK_IMAGE_LAYOUT_GENERAL, &cv, 1, &r);
+    if (!v->level) set_texture_region(v->tex, OA_RESOLUTION_FULL);
 }
 
 static void COM c_clear_dsv(oa_context *c, oa_view *v, UINT flags, float depth, UINT8 stencil) {
+    VkClearDepthStencilValue cv;
+    VkImageSubresourceRange r = {0, 0, 1, 0, 1};
     if (!v || !v->tex->image) return;
-    int cd = (flags & 1) != 0;
-    int cs = ((flags & 2) && v->tex->has_stencil) != 0;
-    if (!cd && !cs) return;
     end_rendering(c);
-    oa_tex *t = v->tex;
-    if ((t->pending_clear_depth || t->pending_clear_stencil) && t->pending_clear_level != v->level)
-        flush_pending_clear(c, t);
-    if (cd) {
-        t->pending_clear_depth = 1;
-        t->pending_ds_val.depth = depth;
-    }
-    if (cs) {
-        t->pending_clear_stencil = 1;
-        t->pending_ds_val.stencil = stencil;
-    }
-    t->pending_clear_level = v->level;
-    if (!v->level) set_texture_region(t, OA_RESOLUTION_FULL);
+    transition_tex(g_cur->cmd, v->tex, VK_IMAGE_LAYOUT_GENERAL);
+    cv.depth = depth;
+    cv.stencil = stencil;
+    r.aspectMask = ((flags & 1) ? VK_IMAGE_ASPECT_DEPTH_BIT : 0) | (((flags & 2) && v->tex->has_stencil) ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
+    r.baseMipLevel = v->level;
+    if (!r.aspectMask) return;
+    barrier_all(g_cur->cmd);
+    pvkCmdClearDepthStencilImage(g_cur->cmd, v->tex->image, VK_IMAGE_LAYOUT_GENERAL, &cv, 1, &r);
+    if (!v->level) set_texture_region(v->tex, OA_RESOLUTION_FULL);
 }

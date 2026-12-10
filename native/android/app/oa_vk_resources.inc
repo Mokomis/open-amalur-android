@@ -153,7 +153,7 @@ static void record_initial_texture(VkCommandBuffer command, oa_tex *t,
                                    const oa_init *init, const vk_buffer *staging)
 {
     VkImageAspectFlags aspect=tex_aspect(t);
-    VkImageLayout final_layout = t->is_depth ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    VkImageLayout final_layout = t->is_rt ? VK_IMAGE_LAYOUT_GENERAL : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     if (init) {
         image_layout(command,t->image,aspect,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
         uint32_t offset=0;
@@ -194,6 +194,7 @@ static void record_initial_texture(VkCommandBuffer command, oa_tex *t,
     } else {
         image_layout(command,t->image,aspect,VK_IMAGE_LAYOUT_UNDEFINED,final_layout);
     }
+    barrier_all(command);
     t->layout = final_layout;
 }
 
@@ -221,6 +222,7 @@ static HRESULT create_texture(const uint32_t *desc, const oa_init *init, oa_tex 
     }
     if (bind & 0x40) { /* depth stencil */
         t->is_depth = 1;
+        t->is_rt = 1;
         if (t->fmt == 53 || t->fmt == 55) { t->vkfmt = VK_FORMAT_D16_UNORM; t->bytes = 2; t->block = 1; }
         else if (t->fmt == 39 || t->fmt == 40) { t->vkfmt = VK_FORMAT_D32_SFLOAT; t->bytes = 4; t->block = 1; }
         else { t->vkfmt = g_d24s8; t->bytes = 4; t->block = 1; t->has_stencil = 1; }
@@ -234,7 +236,7 @@ static HRESULT create_texture(const uint32_t *desc, const oa_init *init, oa_tex 
             if (is_typeless_dxgi(t->fmt) || srgb_pair(t->vkfmt, pair))
                 flags |= VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT;
         }
-        if (bind & 0x20) usage |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        if (bind & 0x20) { usage |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT; t->is_rt = 1; }
     }
     usage |= VK_IMAGE_USAGE_SAMPLED_BIT;
     if (misc & 4) flags |= VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;

@@ -241,9 +241,9 @@ static void write_stage(desc_build *d, const oa_shader_info *i, oa_buffer **cbs,
                 v = want == 6 ? g_nullcube : want == 5 ? g_null3d : g_null2d;
             }
         }
-        VkImageLayout srv_layout = (v->tex && v->tex->is_depth)
-            ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL
-            : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        VkImageLayout srv_layout = (v->tex && !v->tex->is_rt)
+            ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+            : VK_IMAGE_LAYOUT_GENERAL;
         *g = (VkDescriptorImageInfo){.imageView = v->view, .imageLayout = srv_layout};
         if (eager)
             add_descriptor_write(d, i->binding_base + OA_BIND_TEXTURE + s,
@@ -341,19 +341,10 @@ static void flush_srv_pending_clears(oa_context *c, const oa_shader *shader, oa_
         oa_view *v = views[__builtin_ctz(mask)];
         if (!v || !v->tex || !v->tex->image) continue;
         oa_tex *t = v->tex;
-        if (t->pending_clear_color || t->pending_clear_depth || t->pending_clear_stencil)
-            flush_pending_clear(c, t);
-        VkImageLayout want = t->is_depth
-            ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL
-            : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        VkImageLayout want = t->is_rt ? VK_IMAGE_LAYOUT_GENERAL : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
         if (t->layout != want) {
-            int bound_rt = 0;
-            for (uint32_t j = 0; j < 8; ++j)
-                if (c->rtv[j] && c->rtv[j]->tex == t) { bound_rt = 1; break; }
-            if (!bound_rt) {
-                end_rendering(c);
-                transition_tex(g_cur->cmd, t, want);
-            }
+            end_rendering(c);
+            transition_tex(g_cur->cmd, t, want);
         }
     }
 }
