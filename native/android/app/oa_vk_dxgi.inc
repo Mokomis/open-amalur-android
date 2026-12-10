@@ -338,14 +338,13 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
     VkImageBlit b = {0};
     VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO};
     VkPresentInfoKHR pi = {VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
-    VkPipelineStageFlags wait = VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    VkPipelineStageFlags wait = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
     if(!s->sync_logged){
         s->original_sync=sync;s->original_flags=flags;s->sync_logged=1;
         logf_("PRESENT original SyncInterval=%u flags=%#x; backend_mode=%d headroom=%d (simulation cadence not qualified)",
               sync,flags,s->present_mode,s->mailbox_requested);
     }
     end_rendering(c);
-    flush_pending_clear(c, s->back);
     QueryPerformanceCounter(&q0);
     hdr_poll(s);
     af_poll();
@@ -400,7 +399,8 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
         veil_title_presented(0);
         hdr_render_present(s, f, idx);
     } else {
-    transition_tex(f->cmd, s->back, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+    transition_tex(f->cmd, s->back, VK_IMAGE_LAYOUT_GENERAL);
+    barrier_all(f->cmd);
     image_layout(f->cmd, s->present.current->images[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
     b.srcSubresource.aspectMask = b.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     b.srcSubresource.layerCount = b.dstSubresource.layerCount = 1;
@@ -441,7 +441,7 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
     }
     b.dstOffsets[0] = (VkOffset3D){viewport.x, viewport.y, 0};
     b.dstOffsets[1] = (VkOffset3D){viewport.x + viewport.width, viewport.y + viewport.height, 1};
-    pvkCmdBlitImage(f->cmd, s->back->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, s->present.current->images[idx], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, VK_FILTER_LINEAR);
+    pvkCmdBlitImage(f->cmd, s->back->image, VK_IMAGE_LAYOUT_GENERAL, s->present.current->images[idx], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, VK_FILTER_LINEAR);
     image_layout(f->cmd, s->present.current->images[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
     }
     }else{

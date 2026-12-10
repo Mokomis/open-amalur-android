@@ -43,19 +43,13 @@ typedef struct {
     VkImageLayout layout;
     VkImage image;
     VkDeviceMemory mem;
-    int is_depth, has_stencil, block, bytes;
+    int is_depth, has_stencil, is_rt, block, bytes;
     uint8_t *cpu;       /* staging and dynamic textures */
     uint32_t cpu_size;
     int upload_mip;
     int is_backbuffer;
     unsigned region_level;
     VkImageView hdr_view;
-    int pending_clear_color;
-    int pending_clear_depth;
-    int pending_clear_stencil;
-    uint32_t pending_clear_level;
-    VkClearColorValue pending_color_val;
-    VkClearDepthStencilValue pending_ds_val;
 } oa_tex;
 
 typedef struct {

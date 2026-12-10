@@ -265,23 +265,19 @@ static void hdr_capture_merge(oa_context *context)
     VkImageView graded = hdr_texture_view(target->tex);
     if (!graded) return;
     VkDescriptorImageInfo images[] = {
-        {hdr_sampler, scene->view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
-        {hdr_sampler, effects->view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
-        {hdr_sampler, bloom->view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
-        {hdr_sampler, graded, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
+        {hdr_sampler, scene->view, VK_IMAGE_LAYOUT_GENERAL},
+        {hdr_sampler, effects->view, VK_IMAGE_LAYOUT_GENERAL},
+        {hdr_sampler, bloom->view, VK_IMAGE_LAYOUT_GENERAL},
+        {hdr_sampler, graded, VK_IMAGE_LAYOUT_GENERAL},
     };
     hdr_write_images(frame->merge_set, images, 4);
     end_rendering(context);
-    transition_tex(g_cur->cmd, scene->tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-    transition_tex(g_cur->cmd, effects->tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-    transition_tex(g_cur->cmd, bloom->tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-    transition_tex(g_cur->cmd, target->tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    barrier_all(g_cur->cmd);
     image_layout(g_cur->cmd, frame->image.image, VK_IMAGE_ASPECT_COLOR_BIT,
-                 VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-    frame->image.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+                 VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+    frame->image.layout = VK_IMAGE_LAYOUT_GENERAL;
     draw_fullscreen(g_cur->cmd, hdr_merge_pipeline, hdr_layout, frame->merge_set, frame->view,
-                    VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, extent, (VkRect2D){{0, 0}, extent}, values[8], 0.0f);
-    transition_tex(g_cur->cmd, &frame->image, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                    VK_IMAGE_LAYOUT_GENERAL, extent, (VkRect2D){{0, 0}, extent}, values[8], 0.0f);
     context->pipeline_valid = 0;
     context->cache_valid = 0;
     frame->frame = g_frame;
@@ -347,14 +343,13 @@ static void hdr_render_present(oa_chain *chain, oa_frame *frame, uint32_t index)
     OaHdrFrame *highlights = &hdr_frames[frame - g_f];
     int have_highlights = highlights->frame == g_frame;
     VkDescriptorImageInfo inputs[] = {
-        {hdr_sampler, back, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
-        {hdr_sampler, have_highlights ? highlights->view : back, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
+        {hdr_sampler, back, VK_IMAGE_LAYOUT_GENERAL},
+        {hdr_sampler, have_highlights ? highlights->view : back, VK_IMAGE_LAYOUT_GENERAL},
     };
     hdr_write_images(highlights->output_set, inputs, 2);
     OaViewport centered = oa_centered_viewport(chain->extent.width, chain->extent.height, chain->w, chain->h);
     VkRect2D viewport = {{centered.x, centered.y}, {(uint32_t)centered.width, (uint32_t)centered.height}};
-    transition_tex(frame->cmd, chain->back, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-    if (have_highlights) transition_tex(frame->cmd, &highlights->image, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    barrier_all(frame->cmd);
     image_layout(frame->cmd, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
     draw_fullscreen(frame->cmd, hdr_output_pipeline(chain->swap_fmt), hdr_layout,
                     highlights->output_set, target, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
