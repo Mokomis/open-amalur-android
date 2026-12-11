@@ -140,6 +140,7 @@ static void configure_drawable(struct android_app *app)
     const char *root = selected_storage_path;
     game_display_sizes(app->activity, display_width, display_height);
     int hardware_percent = veil_native_scaling_percent(root);
+    int upscaler = veil_upscaler_mode(root);
     int width, height;
     int native = veil_render_resolution(root, display_width, display_height, &width, &height);
     int render_percent = hardware_percent ? hardware_percent : 100;
@@ -152,19 +153,20 @@ static void configure_drawable(struct android_app *app)
     display_viewport = oa_centered_viewport(display_width, display_height, render_width, render_height);
     buffer_width = (int)((int64_t)display_width * render_width / display_viewport.width);
     buffer_height = (int)((int64_t)display_height * render_height / display_viewport.height);
-    int result = ANativeWindow_setBuffersGeometry(window, hardware_percent ? buffer_width : 0,
-                                                  hardware_percent ? buffer_height : 0, 0);
-    if (!hardware_percent || result) {
+    int use_hw_surface = hardware_percent && upscaler == OA_UPSCALE_NONE;
+    int result = ANativeWindow_setBuffersGeometry(window, use_hw_surface ? buffer_width : 0,
+                                                  use_hw_surface ? buffer_height : 0, 0);
+    if (!use_hw_surface || result) {
         buffer_width = display_width;
         buffer_height = display_height;
     }
     __android_log_print(ANDROID_LOG_INFO, "OpenAmalur",
-                        "RENDER_SCALE mode=%s percent=%d base=%dx%d game=%dx%d buffer=%dx%d display=%dx%d viewport=%d,%d %dx%d geometry_result=%d hardware_percent=%d",
+                        "RENDER_SCALE mode=%s percent=%d base=%dx%d game=%dx%d buffer=%dx%d display=%dx%d viewport=%d,%d %dx%d geometry_result=%d hardware_percent=%d upscaler=%d",
                         native ? "native" : "fixed", render_percent,
                         width, height,
                         render_width, render_height,
                         buffer_width, buffer_height, display_width, display_height,
-                        display_viewport.x, display_viewport.y, display_viewport.width, display_viewport.height, result, hardware_percent);
+                        display_viewport.x, display_viewport.y, display_viewport.width, display_viewport.height, result, hardware_percent, upscaler);
 }
 
 int oa_android_buffer_width(void) { return buffer_width; }
@@ -686,4 +688,11 @@ void android_main(struct android_app *app)
     oa_gamepad_focus(0);
     rt_android_set_foreground(0);
     if (attach && env) (*vm)->DetachCurrentThread(vm);
+}
+
+JNIEXPORT void JNICALL Java_org_openamalur_originalengine_VeilActivity_setUpscalerMode(JNIEnv *env, jclass type, jint mode)
+{
+    (void)env;
+    (void)type;
+    veil_upscaler_set_mode((int)mode);
 }

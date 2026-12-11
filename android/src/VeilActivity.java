@@ -55,10 +55,12 @@ public final class VeilActivity extends NativeActivity {
     private static native int confirmNativeName();
     private static native int takeSaveImportRequest();
     private static native int mountJump();
+    static native void setUpscalerMode(int mode);
 
     private TouchControls overlay;
     private final SparseArray<Vibrator> activeRumble = new SparseArray<>();
     private UpdateBadge updateBadge;
+    private ScalingActions scalingActions;
     private GameFileActions gameFileActions;
     private SaveImportActions saveImportActions;
     private boolean noOverlays;
@@ -384,10 +386,11 @@ public final class VeilActivity extends NativeActivity {
         getWindow().getDecorView().post(this::addLaunchCover);
         requestDisplayMode();
         overlay = new TouchControls();
+        scalingActions = new ScalingActions(this);
         gameFileActions = new GameFileActions(this);
         saveImportActions = new SaveImportActions(this);
         saveImportActions.restoreState(state);
-        updateBadge = new UpdateBadge(this, gameFileActions::show, this::openCrashReport);
+        updateBadge = new UpdateBadge(this, scalingActions::show, gameFileActions::show, this::openCrashReport);
         getWindow().getDecorView().post(() -> {
             if (isFinishing() || isDestroyed() || noOverlays) return;
             WindowManager.LayoutParams controls = new WindowManager.LayoutParams(

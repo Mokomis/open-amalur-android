@@ -70,6 +70,26 @@ int main(int argc, char **argv) {
         assert(veil_resolution_heat_response_enabled());
         return 0;
     }
+    if (!strcmp(argv[3], "upscaler")) {
+        veil_native_scaling_percent(argv[1]);
+        assert(veil_upscaler_mode(NULL) == OA_UPSCALE_NONE);
+        assert(!veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "3"));
+        assert(!veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "-1"));
+        assert(veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "1"));
+        assert(veil_upscaler_mode(NULL) == OA_UPSCALE_SGSR);
+        char value[8];
+        assert(veil_native_scaling_read("DEFAULT", "VeilUpscalerMode", value));
+        assert(!strcmp(value, "1"));
+        assert(veil_upscaler_set_mode(OA_UPSCALE_FSR1));
+        assert(veil_upscaler_mode(NULL) == OA_UPSCALE_FSR1);
+        return 0;
+    }
+    if (!strcmp(argv[3], "upscaler_reload")) {
+        assert(veil_upscaler_mode(argv[1]) == OA_UPSCALE_FSR1);
+        assert(veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "0"));
+        assert(veil_upscaler_mode(NULL) == OA_UPSCALE_NONE);
+        return 0;
+    }
     if (!strcmp(argv[3], "budget")) {
         OaResolutionTiming timing = {0};
         uint64_t now = 1;
@@ -218,5 +238,13 @@ class DisplayResolutions(unittest.TestCase):
 
     def test_dynamic_resolution_recovers_on_60hz_display(self):
         self.run_case('native', action='vsync60')
+
+    def test_upscaler_mode_persists_and_validates(self):
+        preference = self.path / 'veil-upscaler-mode'
+        preference.unlink(missing_ok=True)
+        self.run_case('native', action='upscaler')
+        self.assertEqual(preference.read_text().strip(), '2')
+        self.run_case('native', action='upscaler_reload')
+        self.assertEqual(preference.read_text().strip(), '0')
 
 if __name__ == '__main__': unittest.main()

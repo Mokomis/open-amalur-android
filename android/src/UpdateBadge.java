@@ -36,7 +36,7 @@ final class UpdateBadge {
     private boolean visible;
     private Uri download;
 
-    UpdateBadge(Activity activity, Runnable openGameFiles, Runnable openCrashReport) {
+    UpdateBadge(Activity activity, Runnable openScaling, Runnable openGameFiles, Runnable openCrashReport) {
         this.activity = activity;
         actions = new LinearLayout(activity);
         actions.setOrientation(LinearLayout.VERTICAL);
@@ -44,6 +44,7 @@ final class UpdateBadge {
         button = addButton("Checking for updates…", 0);
         button.setOnClickListener(v -> open());
         button.setClickable(false);
+        addButton(ScalingActions.TITLE, 6).setOnClickListener(v -> openScaling.run());
         addButton(GameFileActions.TITLE, 6).setOnClickListener(v -> openGameFiles.run());
         addButton("Send Crash Report", 6).setOnClickListener(v -> openCrashReport.run());
     }
