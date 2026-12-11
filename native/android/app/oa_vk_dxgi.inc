@@ -85,7 +85,10 @@ static VkResult create_swapchain(oa_chain *s) {
     ci.imageFormat = s->swap_fmt;
     ci.imageExtent = s->extent;
     ci.imageArrayLayers = 1;
-    ci.imageUsage = hdr_format ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    VkImageUsageFlags sdr_usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    if (cap.supportedUsageFlags & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
+        sdr_usage |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+    ci.imageUsage = hdr_format ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : sdr_usage;
     ci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
     /* The original engine renders upright Android window coordinates; it does
        not pre-rotate pixels into the display's native portrait orientation. */
@@ -399,12 +402,6 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
         veil_title_presented(0);
         hdr_render_present(s, f, idx);
     } else {
-    transition_tex(f->cmd, s->back, VK_IMAGE_LAYOUT_GENERAL);
-    barrier_all(f->cmd);
-    image_layout(f->cmd, s->present.current->images[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-    b.srcSubresource.aspectMask = b.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    b.srcSubresource.layerCount = b.dstSubresource.layerCount = 1;
-    b.srcOffsets[1].x = (int32_t)s->w; b.srcOffsets[1].y = (int32_t)s->h; b.srcOffsets[1].z = 1;
     OaViewport viewport = oa_centered_viewport(s->extent.width, s->extent.height, s->w, s->h);
     OaViewport crop = oa_title_crop(s->extent.width, s->extent.height, s->w, s->h);
     int cover = VEIL_COVER_NONE;
@@ -414,13 +411,28 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
         else if (veil_title_is_visible())
             cover = VEIL_COVER_TITLE;
     }
+    int src_x = 0, src_w = (int)s->w, src_h = (int)s->h;
     if (cover) {
-        int offset = cover == VEIL_COVER_TITLE ? crop.x : 0;
-        b.srcOffsets[0].x = offset;
-        b.srcOffsets[1].x = offset + crop.width;
+        src_x = cover == VEIL_COVER_TITLE ? crop.x : 0;
+        src_w = crop.width;
         viewport = (OaViewport){.width = (int)s->extent.width, .height = (int)s->extent.height};
     }
     veil_title_presented(cover);
+    int upscale_mode = veil_upscaler_mode(NULL);
+    if (upscale_mode != OA_UPSCALE_NONE &&
+        (src_w != viewport.width || src_h != viewport.height) &&
+        oa_upscale_present(s, f, idx, src_x, 0, src_w, src_h, viewport, upscale_mode)) {
+        /* Presented via GPU upscaler pass. */
+    } else {
+    transition_tex(f->cmd, s->back, VK_IMAGE_LAYOUT_GENERAL);
+    barrier_all(f->cmd);
+    image_layout(f->cmd, s->present.current->images[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    b.srcSubresource.aspectMask = b.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    b.srcSubresource.layerCount = b.dstSubresource.layerCount = 1;
+    b.srcOffsets[0].x = src_x;
+    b.srcOffsets[1].x = src_x + src_w;
+    b.srcOffsets[1].y = src_h;
+    b.srcOffsets[1].z = 1;
     if (viewport.width != (int32_t)s->extent.width || viewport.height != (int32_t)s->extent.height) {
         const VkClearColorValue black = { .float32 = {0, 0, 0, 1} };
         const VkImageSubresourceRange range = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1 };
@@ -443,6 +455,7 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
     b.dstOffsets[1] = (VkOffset3D){viewport.x + viewport.width, viewport.y + viewport.height, 1};
     pvkCmdBlitImage(f->cmd, s->back->image, VK_IMAGE_LAYOUT_GENERAL, s->present.current->images[idx], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, VK_FILTER_LINEAR);
     image_layout(f->cmd, s->present.current->images[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    }
     }
     }else{
         ++g_present_deferred;

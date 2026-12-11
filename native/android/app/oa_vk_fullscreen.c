@@ -244,6 +244,8 @@ static obj *new_obj(size_t size, int kind) {
 
 #include "oa_vk_draw.inc"
 
+#include "oa_upscale.inc"
+
 #include "oa_vk_dxgi.inc"
 
 /* ---- resource getters ---- */

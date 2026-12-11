@@ -17,6 +17,11 @@ SHADERS = {
     "waterfall_composite.h": (
         ("waterfall_composite.frag", "waterfall_fragment"),
     ),
+    "oa_upscale_shaders.h": (
+        ("upscale_sgsr.frag", "oa_upscale_sgsr_fragment"),
+        ("upscale_fsr_easu.frag", "oa_upscale_fsr_easu_fragment"),
+        ("upscale_fsr_rcas.frag", "oa_upscale_fsr_rcas_fragment"),
+    ),
 }
 
 
