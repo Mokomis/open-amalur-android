@@ -35,13 +35,15 @@ static VkShaderModule hdr_module(const uint32_t *words, size_t size)
     return shader;
 }
 
-static VkPipeline fullscreen_pipeline(VkFormat format, VkShaderModule vertex_module,
-                                      VkShaderModule fragment, VkPipelineLayout layout)
+static VkPipeline fullscreen_pipeline_n(uint32_t count, const VkFormat *formats,
+                                        VkShaderModule vertex_module,
+                                        VkShaderModule fragment, VkPipelineLayout layout)
 {
     VkPipeline pipeline = VK_NULL_HANDLE;
+    if (!count || count > 2) return VK_NULL_HANDLE;
     VkPipelineRenderingCreateInfo rendering = {VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO};
-    rendering.colorAttachmentCount = 1;
-    rendering.pColorAttachmentFormats = &format;
+    rendering.colorAttachmentCount = count;
+    rendering.pColorAttachmentFormats = formats;
     const VkPipelineShaderStageCreateInfo stages[] = {
         {.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
          .stage = VK_SHADER_STAGE_VERTEX_BIT, .module = vertex_module, .pName = "main"},
@@ -63,10 +65,13 @@ static VkPipeline fullscreen_pipeline(VkFormat format, VkShaderModule vertex_mod
     const VkPipelineMultisampleStateCreateInfo sample = {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO, .rasterizationSamples = VK_SAMPLE_COUNT_1_BIT,
     };
-    const VkPipelineColorBlendAttachmentState attachment = {.colorWriteMask = 0xf};
+    const VkPipelineColorBlendAttachmentState attachments[2] = {
+        {.colorWriteMask = 0xf},
+        {.colorWriteMask = 0xf},
+    };
     const VkPipelineColorBlendStateCreateInfo blend = {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
-        .attachmentCount = 1, .pAttachments = &attachment,
+        .attachmentCount = count, .pAttachments = attachments,
     };
     const VkDynamicState states[] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
     const VkPipelineDynamicStateCreateInfo dynamic = {
@@ -85,8 +90,14 @@ static VkPipeline fullscreen_pipeline(VkFormat format, VkShaderModule vertex_mod
     info.pDynamicState = &dynamic;
     info.layout = layout;
     VkResult result = pvkCreateGraphicsPipelines(g_dev, g_pcache, 1, &info, NULL, &pipeline);
-    if (result != VK_SUCCESS) logf_("Fullscreen pipeline failed format=%d result=%d", format, result);
+    if (result != VK_SUCCESS) logf_("Fullscreen pipeline failed format=%d count=%u result=%d", formats[0], count, result);
     return result == VK_SUCCESS ? pipeline : VK_NULL_HANDLE;
+}
+
+static VkPipeline fullscreen_pipeline(VkFormat format, VkShaderModule vertex_module,
+                                      VkShaderModule fragment, VkPipelineLayout layout)
+{
+    return fullscreen_pipeline_n(1, &format, vertex_module, fragment, layout);
 }
 
 static VkPipeline hdr_pipeline(VkFormat format, VkShaderModule fragment)
@@ -194,7 +205,9 @@ static void draw_fullscreen(VkCommandBuffer cmd, VkPipeline pipeline, VkPipeline
 static VkImageView hdr_texture_view(oa_tex *texture)
 {
     if (!texture->hdr_view)
-        texture->hdr_view = make_view(texture, VK_IMAGE_VIEW_TYPE_2D, texture->vkfmt, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1, 0);
+        texture->hdr_view = make_view(texture, VK_IMAGE_VIEW_TYPE_2D, texture->vkfmt,
+                                      texture->is_depth ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT,
+                                      0, 1, 0, 1, 0);
     return texture->hdr_view;
 }
 
@@ -217,32 +230,45 @@ static int hdr_allocate_highlights(OaHdrFrame *frame, VkExtent2D extent)
     return frame->view != VK_NULL_HANDLE;
 }
 
-static void hdr_capture_merge(oa_context *context)
+static int is_scene_merge_draw(const oa_context *context, float *out_strength)
 {
-    oa_view *target = context->rtv[0];
-    oa_view *lut = context->ps_srv[0];
-    oa_view *scene = context->ps_srv[1];
-    oa_view *effects = context->ps_srv[2];
-    oa_view *bloom = context->ps_srv[3];
-    oa_buffer *buffer = context->ps_cb[0];
-    if (context != g_ctx || !context->ps || context->ps->info.texture_mask != 15 ||
+    const oa_view *target = context->rtv[0];
+    const oa_view *lut = context->ps_srv[0];
+    const oa_view *scene = context->ps_srv[1];
+    const oa_view *effects = context->ps_srv[2];
+    const oa_view *bloom = context->ps_srv[3];
+    const oa_buffer *buffer = context->ps_cb[0];
+    if (!context || !context->ps || context->ps->info.texture_mask != 15 ||
         context->ps->info.cb_mask != 1 || !target || context->rtv[1] || !lut ||
         lut->tex->w != 256 || lut->tex->h != 16 || !scene || !effects || !bloom ||
         !scene->view || !effects->view || !bloom->view || !buffer || buffer->size < 36)
-        return;
+        return 0;
     if (scene->tex->w != target->w || scene->tex->h != target->h ||
         effects->tex->w != target->w || effects->tex->h != target->h ||
         bloom->tex->w != (target->w + 2) / 4 || bloom->tex->h != (target->h + 2) / 4)
-        return;
+        return 0;
 
     const void *data = buffer->ring ? (buffer->upload_data ? buffer->upload_data : buffer->shadow) :
         (buffer->ngens ? buffer->gens[buffer->cur].buffer.ptr : NULL);
     float values[9];
-    if (!data) return;
+    if (!data) return 0;
     memcpy(values, data, sizeof(values));
     if (!(values[0] == 0.05859375f && values[1] == 0.9375f &&
           values[2] == 0.001953125f && values[3] == 0.03125f &&
           values[6] == 16.0f && values[7] == 0.0625f && values[8] >= 0.0f && values[8] <= 4.0f))
+        return 0;
+    if (out_strength) *out_strength = values[8];
+    return 1;
+}
+
+static void hdr_capture_merge(oa_context *context)
+{
+    oa_view *target = context->rtv[0];
+    oa_view *scene = context->ps_srv[1];
+    oa_view *effects = context->ps_srv[2];
+    oa_view *bloom = context->ps_srv[3];
+    float strength = 0.0f;
+    if (context != g_ctx || !is_scene_merge_draw(context, &strength))
         return;
 
     uint32_t hash = context->ps->hash;
@@ -252,7 +278,7 @@ static void hdr_capture_merge(oa_context *context)
             hdr_merge_logged[i] = hash;
             logf_("HDR native merge DXBC fnv1a=%08x scene=%ux%u effects=%ux%u bloom=%ux%u strength=%.5f",
                   hash, target->w, target->h, effects->tex->w, effects->tex->h,
-                  bloom->tex->w, bloom->tex->h, (double)values[8]);
+                  bloom->tex->w, bloom->tex->h, (double)strength);
             break;
         }
     }
@@ -277,13 +303,13 @@ static void hdr_capture_merge(oa_context *context)
                  VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
     frame->image.layout = VK_IMAGE_LAYOUT_GENERAL;
     draw_fullscreen(g_cur->cmd, hdr_merge_pipeline, hdr_layout, frame->merge_set, frame->view,
-                    VK_IMAGE_LAYOUT_GENERAL, extent, (VkRect2D){{0, 0}, extent}, values[8], 0.0f);
+                    VK_IMAGE_LAYOUT_GENERAL, extent, (VkRect2D){{0, 0}, extent}, strength, 0.0f);
     context->pipeline_valid = 0;
     context->cache_valid = 0;
     frame->frame = g_frame;
     if (++hdr_capture_count == 1 || hdr_capture_count % 600 == 0)
         logf_("HDR native highlights captured=%llu frame=%llu strength=%.5f",
-              (unsigned long long)hdr_capture_count, (unsigned long long)g_frame, (double)values[8]);
+              (unsigned long long)hdr_capture_count, (unsigned long long)g_frame, (double)strength);
 }
 
 static void hdr_poll(oa_chain *chain)

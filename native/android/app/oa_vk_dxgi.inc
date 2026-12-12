@@ -292,8 +292,33 @@ void oa_perf_frame(uint64_t,unsigned,unsigned);
 extern int veil_tablet_gameplay_active(void);
 extern int rt_android_is_foreground(void);
 
+static int poll_offline_digit(const char *root, const char *name, int min_ch, int max_ch)
+{
+    char path[4096];
+    if (!root || snprintf(path, sizeof(path), "%s/%s", root, name) >= (int)sizeof(path))
+        return 0;
+    FILE *file = fopen(path, "r");
+    if (!file) return 0;
+    int ch = fgetc(file);
+    fclose(file);
+    return (ch >= min_ch && ch <= max_ch) ? (ch - '0') : 0;
+}
+
+static unsigned poll_fixed_3d_scale(void)
+{
+    static uint64_t next_poll;
+    const char *root = getenv("OA_OFFLINE_ROOT");
+    if (g_frame >= next_poll) {
+        next_poll = g_frame + 180;
+        sgsr2_force_v1 = poll_offline_digit(root, "veil-sgsr-v1", '1', '1');
+        sgsr2_no_jitter = poll_offline_digit(root, "veil-sgsr-nojit", '1', '1');
+    }
+    return (unsigned)veil_3d_scale_level(root);
+}
+
 static void update_render_resolution(oa_chain *s, uint64_t now, int presented)
 {
+    unsigned fixed_level = (hdr_active || hdr_requested) ? 0 : poll_fixed_3d_scale();
     if (!presented || !rt_android_is_foreground()) {
         oa_resolution_reset(&s->resolution_timing);
         return;
@@ -301,14 +326,15 @@ static void update_render_resolution(oa_chain *s, uint64_t now, int presented)
 
     int enabled = veil_dynamic_resolution_enabled() && !hdr_active && !hdr_requested;
     if (!enabled) oa_resolution_reset(&s->resolution_timing);
-    if (enabled && (!veil_tablet_gameplay_active() || now < s->region_ready_after)) {
+    if (!fixed_level && enabled && (!veil_tablet_gameplay_active() || now < s->region_ready_after)) {
         oa_resolution_reset(&s->resolution_timing);
         return;
     }
 
-    unsigned level = enabled ? oa_resolution_next(&s->resolution_timing, now, render_region_level)
-                             : OA_RESOLUTION_FULL;
-    if (enabled && veil_resolution_heat_response_enabled()) {
+    unsigned level = fixed_level ? fixed_level
+                                 : (enabled ? oa_resolution_next(&s->resolution_timing, now, render_region_level)
+                                            : OA_RESOLUTION_FULL);
+    if (!fixed_level && enabled && veil_resolution_heat_response_enabled()) {
         static OaThermal thermal;
         unsigned previous = thermal.floor;
         unsigned floor = oa_thermal_poll(&thermal, now);
@@ -326,6 +352,7 @@ static void update_render_resolution(oa_chain *s, uint64_t now, int presented)
           oa_resolution_dimension(s->h, render_region_level),
           width, height, (unsigned long long)now);
     render_region_level = level;
+    ++af_generation;
     s->region_step_time = now;
     s->region_ready_after = now + 1000000000ull;
     oa_resolution_reset(&s->resolution_timing);

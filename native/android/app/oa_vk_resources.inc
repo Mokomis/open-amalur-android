@@ -443,7 +443,29 @@ __attribute__((visibility("hidden"))) void veil_intro_cart_camera(int active)
               depth, sprite);
 }
 
-static VkShaderModule shader_module_for(oa_shader *s, int use_regions) {
+static VkShaderModule shader_module_for(oa_shader *s, int use_regions, int use_motion) {
+    if (use_motion) {
+        if (s->motion_module) return s->motion_module;
+        if (s->dxbc_copy && s->dxbc_size) {
+            oa_shader_info tmp_info;
+            uint32_t *spv = NULL;
+            size_t words = 0;
+            char err[200];
+            if (oa_dxbc_translate_motion(s->dxbc_copy, s->dxbc_size, &tmp_info, &spv, &words, err, sizeof(err))) {
+                VkShaderModuleCreateInfo ci = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
+                ci.codeSize = words * 4;
+                ci.pCode = spv;
+                if (pvkCreateShaderModule(g_dev, &ci, NULL, &s->motion_module)) {
+                    logf_("motion shader module failed");
+                    s->motion_module = VK_NULL_HANDLE;
+                }
+                free(spv);
+                if (s->motion_module) return s->motion_module;
+            } else {
+                logf_("motion shader translate failed: %s", err);
+            }
+        }
+    }
     if (!use_regions) return s->module;
     if (s->region_module) return s->region_module;
     if (!s->dxbc_copy || !s->dxbc_size) return s->module;
@@ -571,6 +593,8 @@ static HRESULT COM d_create_sampler(obj *d, const uint32_t *x, oa_state **out) {
     if (!ci.compareEnable && ci.minFilter == VK_FILTER_LINEAR &&
         ci.magFilter == VK_FILTER_LINEAR && ci.maxLod > ci.minLod &&
         (f & 0x180u) == 0) {
+        static const float lod_biases[3] = {-0.26f, -0.58f, -1.00f};
+        float base_lod_bias = ci.mipLodBias;
         ci.anisotropyEnable = VK_TRUE;
         ci.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
         for (unsigned i = 0; i < 2; ++i) {
@@ -578,6 +602,13 @@ static HRESULT COM d_create_sampler(obj *d, const uint32_t *x, oa_state **out) {
             if (ci.maxAnisotropy <= af_device_limit &&
                 pvkCreateSampler(g_dev, &ci, NULL, &s->af_sampler[i]) != VK_SUCCESS)
                 logf_("AF sampler creation failed %.0f", (double)ci.maxAnisotropy);
+        }
+        ci.anisotropyEnable = af_device_limit >= 1.0f ? VK_TRUE : VK_FALSE;
+        ci.maxAnisotropy = af_device_limit >= 8.0f ? 8.0f : (af_device_limit >= 1.0f ? af_device_limit : 1.0f);
+        for (unsigned i = 0; i < 3; ++i) {
+            ci.mipLodBias = base_lod_bias + lod_biases[i];
+            if (pvkCreateSampler(g_dev, &ci, NULL, &s->lod_sampler[i]) != VK_SUCCESS)
+                logf_("LOD sampler creation failed idx=%u", i);
         }
     }
     *out = s;

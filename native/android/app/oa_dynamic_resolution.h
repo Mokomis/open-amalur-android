@@ -18,7 +18,7 @@ typedef struct {
     uint64_t probe_time;
 } OaResolutionTiming;
 
-enum { OA_RESOLUTION_FULL, OA_RESOLUTION_MEDIUM, OA_RESOLUTION_LOW };
+enum { OA_RESOLUTION_FULL, OA_RESOLUTION_MEDIUM, OA_RESOLUTION_LOW, OA_RESOLUTION_HALF };
 
 enum {
     OA_RESOLUTION_PROBE_WINDOWS = 10,     /* first probe after 10 steady seconds */

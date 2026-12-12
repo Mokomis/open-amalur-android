@@ -77,6 +77,7 @@ typedef struct {
     obj o;
     VkShaderModule module;
     VkShaderModule region_module;
+    VkShaderModule motion_module;
     uint8_t *dxbc_copy;
     uint32_t dxbc_size;
     oa_shader_info info;
@@ -94,6 +95,7 @@ typedef struct oa_state {
     uint32_t desc[20];
     VkSampler sampler;
     VkSampler af_sampler[2];
+    VkSampler lod_sampler[3];
     /* Depth states only: the same state with depth and/or stencil writes
        disabled, built on first use with a read-only depth-stencil view. */
     struct oa_state *read_only[3];
@@ -123,6 +125,8 @@ typedef struct {
     uint64_t region_bindings_epoch, region_material_epoch;
     oa_dxbc_render_regions region_state, pushed_regions;
     int last_use_regions;
+    int last_use_motion;
+    int rendering_motion;
     int regions_pushed;
     float blend_factor[4];
     uint32_t topology;

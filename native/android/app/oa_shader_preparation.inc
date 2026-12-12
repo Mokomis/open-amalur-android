@@ -210,7 +210,7 @@ static VkPipeline compile_prepared_pipeline(const OaPreparedJob *job)
     VkPipeline pipeline = VK_NULL_HANDLE;
     VkDescriptorSetLayout descriptors;
     VkPipelineLayout program;
-    if (vs.module && (!key.ps || ps.module) && create_program_layout(&vs, key.ps, &descriptors, &program)) {
+    if (vs.module && (!key.ps || ps.module) && create_program_layout(&vs, key.ps, 0, &descriptors, &program)) {
         pipeline = build_pipeline(&key, program, VK_NULL_HANDLE);
         pvkDestroyPipelineLayout(g_dev, program, NULL);
         pvkDestroyDescriptorSetLayout(g_dev, descriptors, NULL);
@@ -341,7 +341,7 @@ static void start_shader_preparation(void)
     if (!prepare_shader_variants && !record_shader_variants) return;
     const char *root = getenv("OA_OFFLINE_ROOT");
     if (!root || !*root) goto unavailable;
-    int length = snprintf(preparation_dir, sizeof(preparation_dir), "%s/vulkan-variants-v1", root);
+    int length = snprintf(preparation_dir, sizeof(preparation_dir), "%s/vulkan-variants-v3", root);
     if (length <= 0 || length >= (int)sizeof(preparation_dir)) goto unavailable;
     if (mkdir(preparation_dir, 0700) && errno != EEXIST) goto unavailable;
     VkPhysicalDeviceProperties properties;
@@ -391,7 +391,7 @@ static void record_pipeline_recipe(const pipe_key *key, const OaPipelineRecipe *
 
 static VkPipeline get_prepared_pipeline(const pipe_key *key, VkPipelineLayout layout)
 {
-    if (!prepare_shader_variants && !record_shader_variants && !pipeline_timing_log) {
+    if (key->use_regions || key->use_motion || (!prepare_shader_variants && !record_shader_variants && !pipeline_timing_log)) {
         VkPipeline pipeline = build_pipeline(key, layout, g_pcache);
         if (pipeline) pipeline_cache_note_creation();
         return pipeline;

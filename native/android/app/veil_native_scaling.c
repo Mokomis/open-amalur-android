@@ -84,6 +84,9 @@ static int initialized;
 static char upscaler_path[PATH_MAX];
 static _Atomic int upscaler_mode = OA_UPSCALE_NONE;
 static int upscaler_initialized;
+static char scale_3d_path[PATH_MAX];
+static _Atomic int scale_3d_level = 0;
+static int scale_3d_initialized;
 static const int percentages[] = {0, 25, 50, 75, 100};
 enum { DEFAULT_PRESET = 4, PRESET_COUNT = sizeof percentages / sizeof percentages[0] };
 static int requested = DEFAULT_PRESET;
@@ -119,12 +122,33 @@ static void load_upscaler_locked(const char *root)
             int option;
             char extra;
             if (fscanf(file, "%d %c", &option, &extra) == 1 &&
-                option >= OA_UPSCALE_NONE && option <= OA_UPSCALE_FSR1)
+                option >= OA_UPSCALE_NONE && option <= OA_UPSCALE_SGSR2)
                 atomic_store(&upscaler_mode, option);
             fclose(file);
         }
     }
     upscaler_initialized = 1;
+}
+
+static void load_3d_scale_locked(const char *root)
+{
+    if (scale_3d_initialized || !root)
+        return;
+    int size = snprintf(scale_3d_path, sizeof scale_3d_path, "%s/veil-3d-scale", root);
+    if (size < 0 || (size_t)size >= sizeof scale_3d_path) {
+        scale_3d_path[0] = '\0';
+    } else {
+        FILE *file = fopen(scale_3d_path, "r");
+        if (file) {
+            int option;
+            char extra;
+            if (fscanf(file, "%d %c", &option, &extra) == 1 &&
+                option >= 0 && option <= 3)
+                atomic_store(&scale_3d_level, option);
+            fclose(file);
+        }
+    }
+    scale_3d_initialized = 1;
 }
 
 int veil_native_scaling_percent(const char *root)
@@ -157,8 +181,10 @@ int veil_native_scaling_percent(const char *root)
         active = requested;
         initialized = 1;
     }
-    if (root)
+    if (root) {
         load_upscaler_locked(root);
+        load_3d_scale_locked(root);
+    }
     int percent = percentages[active];
     pthread_mutex_unlock(&lock);
     return percent;
@@ -173,6 +199,17 @@ int veil_upscaler_mode(const char *root)
     int mode = atomic_load_explicit(&upscaler_mode, memory_order_relaxed);
     pthread_mutex_unlock(&lock);
     return mode;
+}
+
+int veil_3d_scale_level(const char *root)
+{
+    if (!root || scale_3d_initialized)
+        return atomic_load_explicit(&scale_3d_level, memory_order_relaxed);
+    pthread_mutex_lock(&lock);
+    load_3d_scale_locked(root);
+    int level = atomic_load_explicit(&scale_3d_level, memory_order_relaxed);
+    pthread_mutex_unlock(&lock);
+    return level;
 }
 
 int veil_dynamic_resolution_enabled(void)
@@ -254,6 +291,8 @@ int veil_native_scaling_read(const char *section, const char *key, char *value)
         snprintf(value, 8, "%d", active_resolution);
     else if (!strcasecmp(key, "VeilUpscalerMode"))
         snprintf(value, 8, "%d", atomic_load_explicit(&upscaler_mode, memory_order_relaxed));
+    else if (!strcasecmp(key, "Veil3DScale"))
+        snprintf(value, 8, "%d", atomic_load_explicit(&scale_3d_level, memory_order_relaxed));
     else if (!strcasecmp(key, "VeilTitleContentLeft")) {
         int left = 178;
         int menu_width = 720 * display_width / display_height;
@@ -299,7 +338,7 @@ static int save_setting(const char *path, const char *value)
 
 int veil_upscaler_set_mode(int mode)
 {
-    if (mode < OA_UPSCALE_NONE || mode > OA_UPSCALE_FSR1)
+    if (mode < OA_UPSCALE_NONE || mode > OA_UPSCALE_SGSR2)
         return 0;
     pthread_mutex_lock(&lock);
     char value[4];
@@ -311,14 +350,29 @@ int veil_upscaler_set_mode(int mode)
     return ok;
 }
 
+int veil_3d_scale_set_level(int level)
+{
+    if (level < 0 || level > 3)
+        return 0;
+    pthread_mutex_lock(&lock);
+    char value[4];
+    snprintf(value, sizeof value, "%d", level);
+    int ok = scale_3d_path[0] ? save_setting(scale_3d_path, value) : 1;
+    if (ok)
+        atomic_store(&scale_3d_level, level);
+    pthread_mutex_unlock(&lock);
+    return ok;
+}
+
 int veil_native_scaling_write(const char *section, const char *key, const char *value)
 {
     if (!section || !key || strcasecmp(section, "DEFAULT"))
         return -1;
     int resolution = !strcasecmp(key, "VeilRenderResolution");
     int upscaler = !strcasecmp(key, "VeilUpscalerMode");
+    int scale_3d = !strcasecmp(key, "Veil3DScale");
     GraphicsSwitch *setting = find_switch(key);
-    if (!resolution && !upscaler && !setting && strcasecmp(key, setting_key))
+    if (!resolution && !upscaler && !scale_3d && !setting && strcasecmp(key, setting_key))
         return -1;
     if (!value || !*value) return 0;
     char *end;
@@ -328,7 +382,7 @@ int veil_native_scaling_write(const char *section, const char *key, const char *
     int preset = (int)parsed;
 
     pthread_mutex_lock(&lock);
-    int count = resolution ? resolution_count : upscaler ? 3 : setting ? 2 : PRESET_COUNT;
+    int count = resolution ? resolution_count : (upscaler || scale_3d) ? 4 : setting ? 2 : PRESET_COUNT;
     if (preset >= count) {
         pthread_mutex_unlock(&lock);
         return 0;
@@ -346,6 +400,12 @@ int veil_native_scaling_write(const char *section, const char *key, const char *
         ok = save_setting(upscaler_path, mode_value);
         if (ok)
             atomic_store(&upscaler_mode, preset);
+    } else if (scale_3d) {
+        char scale_value[4];
+        snprintf(scale_value, sizeof scale_value, "%d", preset);
+        ok = save_setting(scale_3d_path, scale_value);
+        if (ok)
+            atomic_store(&scale_3d_level, preset);
     } else if (setting) {
         ok = save_setting(setting->path, preset ? "1" : "0");
         if (ok)

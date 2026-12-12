@@ -39,7 +39,7 @@ static void desc_new_pool(void) {
             if (!g_old_pools[i].pool) { g_old_pools[i].pool = g_pool; g_old_pools[i].frame = g_frame; break; }
         if (i == 8) logf_("too many retired descriptor pools");
     }
-    sz[0].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC; sz[0].descriptorCount = DESC_POOL_SETS * 6;
+    sz[0].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC; sz[0].descriptorCount = DESC_POOL_SETS * 8;
     sz[1].type = VK_DESCRIPTOR_TYPE_SAMPLER; sz[1].descriptorCount = DESC_POOL_SETS * 12;
     sz[2].type = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE; sz[2].descriptorCount = DESC_POOL_SETS * 12;
     ci.maxSets = DESC_POOL_SETS;
@@ -81,10 +81,15 @@ static void add_descriptor_write(desc_build *d, uint32_t binding,
 /* Keys and resource values are gathered in binding order. On a cache miss
    materialize the Vulkan update using that same snapshot. */
 static void emit_stage_writes(desc_build *d, const oa_shader_info *i,
-                              uint32_t *buffer, uint32_t *image) {
+                              uint32_t *buffer, uint32_t *image, int prev_cbs) {
     for (uint32_t mask = i->cb_mask & 0xffffu; mask; mask &= mask - 1)
         add_descriptor_write(d, i->binding_base + OA_BIND_CB + __builtin_ctz(mask),
                              VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, &d->buf[(*buffer)++], NULL);
+    if (prev_cbs) {
+        for (uint32_t mask = i->cb_mask & 0xffffu; mask; mask &= mask - 1)
+            add_descriptor_write(d, i->binding_base + OA_BIND_PREV_CB + __builtin_ctz(mask),
+                                 VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, &d->buf[(*buffer)++], NULL);
+    }
     for (uint32_t mask = i->sampler_mask & 0xffffu; mask; mask &= mask - 1)
         add_descriptor_write(d, i->binding_base + OA_BIND_SAMPLER + __builtin_ctz(mask),
                              VK_DESCRIPTOR_TYPE_SAMPLER, NULL, &d->img[(*image)++]);
@@ -123,8 +128,8 @@ static VkDescriptorSet desc_get(const prog_entry *prog, desc_build *d, int lazy)
     }
     if (lazy) {
         uint32_t buffer = 0, image = 0;
-        if (prog->ps) emit_stage_writes(d, &prog->ps->info, &buffer, &image);
-        emit_stage_writes(d, &prog->vs->info, &buffer, &image);
+        if (prog->ps) emit_stage_writes(d, &prog->ps->info, &buffer, &image, 0);
+        emit_stage_writes(d, &prog->vs->info, &buffer, &image, prog->use_motion);
     }
     for (i = 0; i < d->nw; i++) d->w[i].dstSet = set;
     if (d->nw) pvkUpdateDescriptorSets(g_dev, d->nw, d->w, 0, NULL);
@@ -139,9 +144,96 @@ static VkDescriptorSet desc_get(const prog_entry *prog, desc_build *d, int lazy)
 }
 
 #include "oa_af.inc"
+#include "veil_native_scaling.h"
+
+typedef struct {
+    uint64_t frame;
+    int valid;
+    float curr_vp[16];
+    float curr_cam[3];
+    int have_cam;
+    float jitter[2];
+    oa_tex *depth_tex;
+} OaSgsr2FrameState;
+
+static OaSgsr2FrameState sgsr2_state;
+static int sgsr2_force_v1;
+static int sgsr2_no_jitter;
+static float sgsr2_jitter_scale = 1.0f;
+static int sgsr2_is_enabled_for_frame(void);
+
+static float sgsr2_halton(unsigned index, unsigned base)
+{
+    float f = 1.0f, r = 0.0f;
+    while (index > 0) {
+        f /= (float)base;
+        r += f * (float)(index % base);
+        index /= base;
+    }
+    return r;
+}
+
+static void sgsr2_current_jitter(float out[2])
+{
+    if (sgsr2_no_jitter == 1) {
+        out[0] = 0.0f;
+        out[1] = 0.0f;
+        return;
+    }
+    unsigned phase = (unsigned)((g_frame & 15u) + 1u);
+    out[0] = (sgsr2_halton(phase, 2u) - 0.5f) * sgsr2_jitter_scale;
+    out[1] = (sgsr2_halton(phase, 3u) - 0.5f) * sgsr2_jitter_scale;
+}
+
+static void sgsr2_capture_camera(const oa_context *c, oa_buffer *x)
+{
+    if ((sgsr2_state.frame == g_frame && sgsr2_state.valid) ||
+        !sgsr2_is_enabled_for_frame() || c != g_ctx || !x || x->size < 192 ||
+        !c->dsv || !c->dsv->tex || !c->dsv->tex->is_depth ||
+        c->dsv->tex->w != region_ceiling_width || c->dsv->tex->h != region_ceiling_height ||
+        c->dsv->tex->region_level != render_region_level ||
+        !c->rtv[0] || c->rtv[0]->tex->is_backbuffer ||
+        c->rtv[0]->tex->w != region_ceiling_width || c->rtv[0]->tex->h != region_ceiling_height)
+        return;
+
+    const uint8_t *source = x->ring ? (x->upload_data ? x->upload_data : x->shadow)
+                                    : (x->ngens ? (const uint8_t *)x->gens[x->cur].buffer.ptr : NULL);
+    if (!source) return;
+
+    float m[16];
+    memcpy(m, source + 128, sizeof(m));
+    float fwd_len2 = m[3] * m[3] + m[7] * m[7] + m[11] * m[11];
+    if (!(fabsf(m[12]) < 1e-4f && fabsf(m[13]) < 1e-4f && fabsf(m[15]) < 1e-4f &&
+          fabsf(m[14]) > 1.0f && fabsf(m[14]) < 1000.0f &&
+          fwd_len2 > 0.8f && fwd_len2 < 1.25f &&
+          fabsf(m[2] - m[3]) < 0.05f &&
+          fabsf(m[6] - m[7]) < 0.05f &&
+          fabsf(m[10] - m[11]) < 0.05f))
+        return;
+
+    sgsr2_state.frame = g_frame;
+    sgsr2_state.valid = 1;
+    memcpy(sgsr2_state.curr_vp, m, sizeof(m));
+    sgsr2_current_jitter(sgsr2_state.jitter);
+    sgsr2_state.depth_tex = c->dsv->tex;
+    oa_buffer *cb3 = c->vs_cb[3];
+    if (cb3 && cb3->size >= 32) {
+        const uint8_t *raw3 = cb3->ring ? (cb3->upload_data ? cb3->upload_data : cb3->shadow)
+                                        : (cb3->ngens ? (const uint8_t *)cb3->gens[cb3->cur].buffer.ptr : NULL);
+        if (raw3) {
+            memcpy(sgsr2_state.curr_cam, raw3 + 16, sizeof(sgsr2_state.curr_cam));
+            sgsr2_state.have_cam = 1;
+        } else {
+            sgsr2_state.have_cam = 0;
+        }
+    } else {
+        sgsr2_state.have_cam = 0;
+    }
+}
 
 static void write_stage(desc_build *d, const oa_shader_info *i, oa_buffer **cbs,
-                    oa_view **srv, oa_state **smp, int eager, int uniforms_only, const oa_shader *shader, int af_material) {
+                    oa_view **srv, oa_state **smp, int eager, int uniforms_only, const oa_shader *shader, int af_material,
+                    const oa_context *ctx, int prev_cbs) {
     for (uint32_t mask = i->cb_mask & 0xffffu; mask; mask &= mask - 1) {
         uint32_t s = __builtin_ctz(mask);
         VkDescriptorBufferInfo *b = &d->buf[d->nbuf++];
@@ -182,6 +274,8 @@ static void write_stage(desc_build *d, const oa_shader_info *i, oa_buffer **cbs,
             b->range = 65536;
             d->dyn[d->nbuf - 1] = 0;
         }
+        if (!i->is_pixel && s == 4 && x)
+            sgsr2_capture_camera(ctx, x);
         if (pass_frames) {
             pass_constants = audit_hash(pass_constants, x ? x->size : 0);
             if (x) {
@@ -195,6 +289,30 @@ static void write_stage(desc_build *d, const oa_shader_info *i, oa_buffer **cbs,
             d->key[d->nkey++] = b->range;
         }
     }
+    if (prev_cbs) {
+        for (uint32_t mask = i->cb_mask & 0xffffu; mask; mask &= mask - 1) {
+            uint32_t s = __builtin_ctz(mask);
+            VkDescriptorBufferInfo *b = &d->buf[d->nbuf++];
+            if (eager)
+                add_descriptor_write(d, i->binding_base + OA_BIND_PREV_CB + s,
+                                     VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, b, NULL);
+            if (s < 14 && mv_draw_valid && mv_draw_prev_buf[s]) {
+                b->buffer = mv_draw_prev_buf[s];
+                b->offset = 0;
+                b->range = mv_draw_prev_size[s];
+                d->dyn[d->nbuf - 1] = mv_draw_prev_off[s];
+            } else {
+                b->buffer = g_zero_ubo.buf;
+                b->offset = 0;
+                b->range = 65536;
+                d->dyn[d->nbuf - 1] = 0;
+            }
+            if (!uniforms_only) {
+                d->key[d->nkey++] = (uint64_t)b->buffer;
+                d->key[d->nkey++] = b->range;
+            }
+        }
+    }
     if (uniforms_only) return;
     for (uint32_t mask = i->sampler_mask & 0xffffu; mask; mask &= mask - 1) {
         uint32_t s = __builtin_ctz(mask);
@@ -206,6 +324,11 @@ static void write_stage(desc_build *d, const oa_shader_info *i, oa_buffer **cbs,
             if (stock <= 16) af_stock_mask |= 1u << stock;
             if (af_requested && smp[s]->af_sampler[af_requested == 16])
                 sampler = smp[s]->af_sampler[af_requested == 16];
+            if (ctx && ctx->region_extent.width < region_ceiling_width &&
+                render_region_level >= 1 && render_region_level <= 3 &&
+                veil_upscaler_mode(NULL) != OA_UPSCALE_NONE &&
+                smp[s]->lod_sampler[render_region_level - 1])
+                sampler = smp[s]->lod_sampler[render_region_level - 1];
         }
         *g = (VkDescriptorImageInfo){.sampler = sampler};
         if (eager)
@@ -260,8 +383,8 @@ static void draw_descriptors(oa_context *c, desc_build *d, int eager, int unifor
     if (pass_frames) pass_constants = pass_textures = UINT64_C(14695981039346656037);
     /* Pixel bindings precede vertex bindings in the dynamic-offset array. */
     if (c->ps) write_stage(d, &c->ps->info, c->ps_cb, c->ps_srv, c->ps_smp, eager, uniforms_only, c->ps,
-                            c->dsv && c->rtv[0] && !c->rtv[0]->tex->is_backbuffer);
-    write_stage(d, &c->vs->info, c->vs_cb, c->vs_srv, c->vs_smp, eager, uniforms_only, c->vs, 0);
+                            c->dsv && c->rtv[0] && !c->rtv[0]->tex->is_backbuffer, c, 0);
+    write_stage(d, &c->vs->info, c->vs_cb, c->vs_srv, c->vs_smp, eager, uniforms_only, c->vs, 0, c, c->rendering_motion);
 }
 
 /* D3D11 discards depth (and stencil) writes through a read-only depth-stencil
@@ -297,8 +420,10 @@ static VkPipeline draw_pipeline(oa_context *c, int fast) {
     k.blend = c->blend; k.depth = pipeline_depth_state(c); k.raster = c->raster; k.topology = c->topology;
     for (uint32_t i = 0; i < 8; ++i)
         k.rt[i] = c->rtv[i] ? c->rtv[i]->format : VK_FORMAT_UNDEFINED;
+    if (c->rendering_motion) k.rt[0] = VK_FORMAT_R16G16_SFLOAT;
     k.ds = c->dsv ? c->dsv->format : VK_FORMAT_UNDEFINED;
     k.use_regions = (uint32_t)shader_uses_regions();
+    k.use_motion = (uint32_t)c->rendering_motion;
     VkPipeline p = get_pipeline(c, &k, fast);
     c->pipeline_inputs_dirty = !p;
     return p;
@@ -312,8 +437,10 @@ static void texture_regions(const oa_shader *shader, oa_view *const *views, uint
         unsigned slot = __builtin_ctz(mask);
         const oa_view *view = views[slot];
         if (view && view->view && !view->level && view->tex->region_level &&
-            shader->info.texture_dim[slot] == 3)
-            regions[view->tex->region_level - 1] |= 1u << slot;
+            shader->info.texture_dim[slot] == 3) {
+            if (view->tex->region_level & 1u) regions[0] |= 1u << slot;
+            if (view->tex->region_level & 2u) regions[1] |= 1u << slot;
+        }
     }
 }
 
@@ -326,6 +453,21 @@ static void push_render_regions(oa_context *c, VkCommandBuffer cmd, VkPipelineLa
         texture_regions(c->ps, c->ps_srv, c->region_state.pixel_regions);
         c->region_bindings_epoch = render_regions_epoch;
         c->region_material_epoch = c->material_epoch;
+    }
+    if (sgsr2_is_enabled_for_frame() && sgsr2_no_jitter != 1 && c == g_ctx &&
+        c->region_extent.width < region_ceiling_width &&
+        c->dsv && c->dsv->tex && c->dsv->tex->is_depth &&
+        c->dsv->tex->w == region_ceiling_width && c->dsv->tex->h == region_ceiling_height &&
+        c->dsv->tex->region_level == render_region_level &&
+        !(c->dsv->dsv_flags & DSV_READ_ONLY_DEPTH) &&
+        c->depth && c->depth->desc[0]) {
+        float jit[2];
+        sgsr2_current_jitter(jit);
+        c->region_state.jitter_clip[0] = 2.0f * jit[0] / (float)c->region_extent.width;
+        c->region_state.jitter_clip[1] = -2.0f * jit[1] / (float)c->region_extent.height;
+    } else {
+        c->region_state.jitter_clip[0] = 0.0f;
+        c->region_state.jitter_clip[1] = 0.0f;
     }
     if (!c->regions_pushed || memcmp(&c->pushed_regions, &c->region_state, sizeof(c->region_state))) {
         pvkCmdPushConstants(cmd, layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
@@ -349,7 +491,7 @@ static void flush_srv_pending_clears(oa_context *c, const oa_shader *shader, oa_
     }
 }
 
-static int prepare_draw(oa_context *c) {
+static int prepare_draw(oa_context *c, UINT n, UINT first, INT base, int is_indexed) {
     VkCommandBuffer cmd;
     VkPipeline p;
     uint32_t i;
@@ -364,10 +506,18 @@ static int prepare_draw(oa_context *c) {
         c->vs->info.texture_mask && vertex_reads_render_target(c))
         end_rendering(c);
     begin_rendering(c);
+    if (c->rendering_motion && is_indexed)
+        mv_snapshot_and_lookup(c, n, first, base);
+    else
+        mv_draw_valid = 0;
     cmd = g_cur->cmd;
     int use_regions = shader_uses_regions();
     if (use_regions != c->last_use_regions) {
         c->last_use_regions = use_regions;
+        c->pipeline_inputs_dirty = 1;
+    }
+    if (c->rendering_motion != c->last_use_motion) {
+        c->last_use_motion = c->rendering_motion;
         c->pipeline_inputs_dirty = 1;
     }
     const int fast = __atomic_load_n(&oa_fast_draw_preparation, __ATOMIC_RELAXED);
@@ -457,7 +607,7 @@ static int prepare_draw(oa_context *c) {
             memcpy(c->set_stride, strides, sizeof(strides));
         }
     }
-    const prog_entry *prog = fast ? c->selected_pipe->program : program_of(c->vs, c->ps);
+    const prog_entry *prog = fast ? c->selected_pipe->program : program_of(c->vs, c->ps, c->rendering_motion);
     push_render_regions(c, cmd, prog->layout);
     VkDescriptorSet set = VK_NULL_HANDLE;
     if (batch && c->cached_material_set && c->cached_program == prog &&
@@ -536,6 +686,14 @@ static void query_end(void) { pvkCmdEndQuery(g_cur->cmd, g_cur->qpool, g_cur->qu
 
 #include "oa_hdr_waterfall.inc"
 
+static int sgsr2_is_enabled_for_frame(void)
+{
+    return !hdr_active && render_region_level != OA_RESOLUTION_FULL &&
+           !sgsr2_force_v1 && veil_upscaler_mode(NULL) == OA_UPSCALE_SGSR2;
+}
+
+static int oa_upscale_region_to_backbuffer(oa_context *c, oa_tex *src, oa_tex *dst);
+
 static int skip_intro_cart_particle(const oa_context *c)
 {
     // Confine the two opening cart particle materials to this workaround.
@@ -548,7 +706,16 @@ static int skip_intro_cart_particle(const oa_context *c)
 
 static void draw_i(oa_context *c, UINT n, UINT first) {
     int q;
-    if (skip_intro_cart_particle(c) || pred_skips(c) || !prepare_draw(c)) return;
+    if (skip_intro_cart_particle(c) || pred_skips(c) || !prepare_draw(c, n, first, 0, 0)) return;
+    if (!hdr_active && c == g_ctx && n == 3 && !first &&
+        c->rtv[0] && c->rtv[0]->tex->is_backbuffer &&
+        c->ps && c->ps->info.texture_mask == 1 &&
+        c->ps_srv[0] && c->ps_srv[0]->tex &&
+        c->ps_srv[0]->tex->region_level != OA_RESOLUTION_FULL &&
+        c->ps_srv[0]->tex->w == c->rtv[0]->tex->w &&
+        c->ps_srv[0]->tex->h == c->rtv[0]->tex->h &&
+        oa_upscale_region_to_backbuffer(c, c->ps_srv[0]->tex, c->rtv[0]->tex))
+        return;
     q = query_begin(c);
     pass_record_draw(c, 0, n, first, 0);
     pvkCmdDraw(g_cur->cmd, n, 1, first, 0);
@@ -557,7 +724,7 @@ static void draw_i(oa_context *c, UINT n, UINT first) {
 }
 static void draw_indexed_i(oa_context *c, UINT n, UINT first, INT base) {
     if (!c->ib || c->ib->ring) { g_n_skip_ib++; return; }
-    if (skip_intro_cart_particle(c) || pred_skips(c) || !prepare_draw(c)) return;
+    if (skip_intro_cart_particle(c) || pred_skips(c) || !prepare_draw(c, n, first, base, 1)) return;
     c->ib->gens[c->ib->cur].last_used = g_frame;
     {
         VkBuffer b = c->ib->gens[c->ib->cur].buffer.buf;

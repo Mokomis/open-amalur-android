@@ -152,12 +152,15 @@ static void destroy_obj(obj *o) {
         oa_state *s = (oa_state *)o;
         for (unsigned i = 0; i < 2; ++i)
             if (s->af_sampler[i]) pvkDestroySampler(g_dev, s->af_sampler[i], NULL);
+        for (unsigned i = 0; i < 3; ++i)
+            if (s->lod_sampler[i]) pvkDestroySampler(g_dev, s->lod_sampler[i], NULL);
         break;
     }
     case K_VS: case K_PS: {
         oa_shader *shader = (oa_shader *)o;
         if (shader->module) pvkDestroyShaderModule(g_dev, shader->module, NULL);
         if (shader->region_module) pvkDestroyShaderModule(g_dev, shader->region_module, NULL);
+        if (shader->motion_module) pvkDestroyShaderModule(g_dev, shader->motion_module, NULL);
         free(shader->dxbc_copy);
         if (shader->recipe_code) {
             free(shader->recipe_code);
@@ -235,6 +238,8 @@ static obj *new_obj(size_t size, int kind) {
 #include "oa_vk_frames.inc"
 
 #include "oa_vk_resources.inc"
+
+#include "oa_motion.inc"
 
 #include "oa_vk_pipelines.inc"
 

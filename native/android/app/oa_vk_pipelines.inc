@@ -6,10 +6,10 @@ typedef struct {
     oa_state *blend, *depth, *raster;
     uint32_t topology;
     VkFormat rt[8], ds;
-    uint32_t use_regions;
+    uint32_t use_regions, use_motion;
 } pipe_key;
 
-typedef struct { oa_shader *vs, *ps; VkPipelineLayout layout; VkDescriptorSetLayout dsl; int used; } prog_entry;
+typedef struct { oa_shader *vs, *ps; int use_motion; VkPipelineLayout layout; VkDescriptorSetLayout dsl; int used; } prog_entry;
 typedef struct pipe_entry { pipe_key k; VkPipeline p; const prog_entry *program; int used; } pipe_entry;
 static pipe_entry *g_pipes;
 static uint32_t g_pipes_cap = 1u << 14, g_pipes_n;
@@ -42,13 +42,24 @@ static void add_bindings(const oa_shader_info *i, VkDescriptorSetLayoutBinding *
         }
 }
 
-static int create_program_layout(const oa_shader *vs, const oa_shader *ps,
+static int create_program_layout(const oa_shader *vs, const oa_shader *ps, int use_motion,
                                  VkDescriptorSetLayout *dsl, VkPipelineLayout *layout) {
     VkDescriptorSetLayoutBinding b[128];
     uint32_t n = 0;
     VkDescriptorSetLayoutCreateInfo dci = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
     VkPipelineLayoutCreateInfo lci = {VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
     add_bindings(&vs->info, b, &n, VK_SHADER_STAGE_VERTEX_BIT);
+    if (use_motion) {
+        for (uint32_t s = 0; s < 16; s++)
+            if (vs->info.cb_mask >> s & 1) {
+                VkDescriptorSetLayoutBinding *x = &b[n++];
+                x->binding = OA_BIND_VS_BASE + OA_BIND_PREV_CB + s;
+                x->descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
+                x->descriptorCount = 1;
+                x->stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+                x->pImmutableSamplers = NULL;
+            }
+    }
     if (ps) add_bindings(&ps->info, b, &n, VK_SHADER_STAGE_FRAGMENT_BIT);
     dci.bindingCount = n;
     dci.pBindings = b;
@@ -69,16 +80,18 @@ static int create_program_layout(const oa_shader *vs, const oa_shader *ps,
     return 1;
 }
 
-static prog_entry *program_of(oa_shader *vs, oa_shader *ps) {
-    uint32_t h = hash_bytes(&vs, sizeof(vs)) ^ hash_bytes(&ps, sizeof(ps)) * 31u, m = (1u << 13) - 1, i = h & m;
+static prog_entry *program_of(oa_shader *vs, oa_shader *ps, int use_motion) {
+    uint32_t h = (hash_bytes(&vs, sizeof(vs)) ^ hash_bytes(&ps, sizeof(ps)) * 31u) ^ (uint32_t)(use_motion * 16777619u);
+    uint32_t m = (1u << 13) - 1, i = h & m;
     while (g_progs[i].used) {
-        if (g_progs[i].vs == vs && g_progs[i].ps == ps) return &g_progs[i];
+        if (g_progs[i].vs == vs && g_progs[i].ps == ps && g_progs[i].use_motion == use_motion) return &g_progs[i];
         i = (i + 1) & m;
     }
-    if (!create_program_layout(vs, ps, &g_progs[i].dsl, &g_progs[i].layout))
+    if (!create_program_layout(vs, ps, use_motion, &g_progs[i].dsl, &g_progs[i].layout))
         rt_fatal("Vulkan program layout creation failed");
     g_progs[i].vs = vs;
     g_progs[i].ps = ps;
+    g_progs[i].use_motion = use_motion;
     g_progs[i].used = 1;
     return &g_progs[i];
 }
@@ -119,11 +132,11 @@ static VkPipeline build_pipeline(const pipe_key *k, VkPipelineLayout layout, VkP
     memset(st, 0, sizeof(st));
     st[0].sType = st[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     st[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
-    st[0].module = shader_module_for(k->vs, (int)k->use_regions);
+    st[0].module = shader_module_for(k->vs, (int)k->use_regions, (int)k->use_motion);
     st[0].pName = "main";
     if (k->ps) {
         st[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
-        st[1].module = shader_module_for(k->ps, (int)k->use_regions);
+        st[1].module = shader_module_for(k->ps, (int)k->use_regions, (int)k->use_motion);
         st[1].pName = "main";
     }
     /* Vertex attributes: the layout's elements matched to the shader's inputs by semantic. */
@@ -200,24 +213,30 @@ static VkPipeline build_pipeline(const pipe_key *k, VkPipelineLayout layout, VkP
     }
     /* Blend: AlphaToCoverage Independent then 8 targets of Enable Src Dst Op SrcA DstA OpA Mask */
     memset(att, 0, sizeof(att));
-    for (i = 0; i < 8; i++) {
-        if (k->rt[i]) nrt = i + 1;
-    }
-    for (i = 0; i < nrt; i++) {
-        const uint32_t *r = NULL;
-        if (k->blend) {
-            const oa_blend *bl = (const oa_blend *)k->blend;
-            r = bl->rt + (bl->s.desc[1] ? i : 0) * 8;
+    if (k->use_motion) {
+        nrt = 1;
+        att[0].blendEnable = VK_FALSE;
+        att[0].colorWriteMask = 0xf;
+    } else {
+        for (i = 0; i < 8; i++) {
+            if (k->rt[i]) nrt = i + 1;
         }
-        att[i].colorWriteMask = r ? (r[7] & 0xf) : 0xf;
-        if (r && r[0]) {
-            att[i].blendEnable = VK_TRUE;
-            att[i].srcColorBlendFactor = blend_factor(r[1]);
-            att[i].dstColorBlendFactor = blend_factor(r[2]);
-            att[i].colorBlendOp = blend_op(r[3]);
-            att[i].srcAlphaBlendFactor = blend_factor(r[4]);
-            att[i].dstAlphaBlendFactor = blend_factor(r[5]);
-            att[i].alphaBlendOp = blend_op(r[6]);
+        for (i = 0; i < nrt; i++) {
+            const uint32_t *r = NULL;
+            if (k->blend) {
+                const oa_blend *bl = (const oa_blend *)k->blend;
+                r = bl->rt + (bl->s.desc[1] ? i : 0) * 8;
+            }
+            att[i].colorWriteMask = r ? (r[7] & 0xf) : 0xf;
+            if (r && r[0]) {
+                att[i].blendEnable = VK_TRUE;
+                att[i].srcColorBlendFactor = blend_factor(r[1]);
+                att[i].dstColorBlendFactor = blend_factor(r[2]);
+                att[i].colorBlendOp = blend_op(r[3]);
+                att[i].srcAlphaBlendFactor = blend_factor(r[4]);
+                att[i].dstAlphaBlendFactor = blend_factor(r[5]);
+                att[i].alphaBlendOp = blend_op(r[6]);
+            }
         }
     }
     cb.attachmentCount = nrt;
@@ -264,7 +283,7 @@ static VkPipeline get_pipeline(oa_context *c, const pipe_key *k, int fast) {
     }
     if (g_pipes_n + 1 >= g_pipes_cap) { logf_("pipeline table full"); return VK_NULL_HANDLE; }
     g_pipes[i].k = *k;
-    g_pipes[i].program = program_of(k->vs, k->ps);
+    g_pipes[i].program = program_of(k->vs, k->ps, (int)k->use_motion);
     g_pipes[i].p = get_prepared_pipeline(k, g_pipes[i].program->layout);
     c->selected_pipe = &g_pipes[i];
     g_pipes[i].used = 1;

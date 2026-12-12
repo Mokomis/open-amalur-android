@@ -4,6 +4,7 @@ static void end_rendering(oa_context *c) {
     if (c->rendering) {
         pvkCmdEndRendering(g_cur->cmd);
         c->rendering = 0;
+        c->rendering_motion = 0;
     }
 }
 
@@ -103,9 +104,28 @@ static void begin_rendering(oa_context *c) {
     }
     if (c->dsv) { w = c->dsv->w; h = c->dsv->h; }
     set_render_regions(c, w, h);
+    c->rendering_motion = 0;
     for (i = 0; i < n; i++) {
         if (c->rtv[i])
             transition_tex(g_cur->cmd, c->rtv[i]->tex, VK_IMAGE_LAYOUT_GENERAL);
+    }
+    if (n == 0 && mv_is_zprepass(c) && mv_ensure_resources(c->region_extent.width, c->region_extent.height)) {
+        col[0].imageView = mv_view;
+        col[0].imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+        if (mv_cleared_frame != g_frame) {
+            col[0].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+            col[0].clearValue.color.float32[0] = 65504.0f;
+            col[0].clearValue.color.float32[1] = 65504.0f;
+            col[0].clearValue.color.float32[2] = 0.0f;
+            col[0].clearValue.color.float32[3] = 0.0f;
+            mv_cleared_frame = g_frame;
+        } else {
+            col[0].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+        }
+        col[0].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        n = 1;
+        transition_tex(g_cur->cmd, &mv_tex, VK_IMAGE_LAYOUT_GENERAL);
+        c->rendering_motion = 1;
     }
     VkRenderingAttachmentInfo sten;
     if (c->dsv) {
