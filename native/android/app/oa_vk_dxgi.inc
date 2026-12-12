@@ -506,6 +506,7 @@ static HRESULT COM s_present(oa_chain *s, UINT sync, UINT flags) {
         rt_fatal("Vulkan queue submit failed; frame fence not armed: %d",r);
     }
     f->submitted=1;
+    oa_npu_on_frame_submitted_locked();
     ++g_present_submitted;
     oa_present_submitted(&s->present,&acquired,g_frame);
     if(acquired.valid){

@@ -361,6 +361,42 @@ public final class VeilActivity extends NativeActivity {
         nameCover = null;
     }
 
+    private void stageNpuAssets(File root) {
+        if (root == null) return;
+        String[] files;
+        try {
+            files = getAssets().list("qnn");
+        } catch (IOException e) {
+            return;
+        }
+        if (files == null || files.length == 0) return;
+        File dir = new File(root, "qnn");
+        if (!dir.isDirectory() && !dir.mkdirs()) return;
+        byte[] buf = new byte[65536];
+        for (String name : files) {
+            File dest = new File(dir, name);
+            long expected = -1;
+            try (android.content.res.AssetFileDescriptor afd = getAssets().openFd("qnn/" + name)) {
+                expected = afd.getLength();
+            } catch (IOException ignored) {
+            }
+            if (expected >= 0 && dest.isFile() && dest.length() == expected) continue;
+            File tmp = new File(dir, "." + name + ".tmp");
+            try (java.io.InputStream in = getAssets().open("qnn/" + name);
+                 java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                out.flush();
+            } catch (IOException e) {
+                tmp.delete();
+                Log.w("VeilNPU", "Failed staging qnn/" + name, e);
+                continue;
+            }
+            if (dest.exists()) dest.delete();
+            tmp.renameTo(dest);
+        }
+    }
+
     @Override public void onCreate(Bundle state) {
         // Android can restore this activity straight from Recents after killing the
         // process, skipping SetupActivity. Send the player back to setup instead of
@@ -374,6 +410,9 @@ public final class VeilActivity extends NativeActivity {
         } catch (IOException error) {
             Log.w("VeilSetup", "Engine unavailable on launch; returning to setup", error);
             engineLoaded = false;
+        }
+        if (engineLoaded) {
+            stageNpuAssets(GameStorage.root(this));
         }
         super.onCreate(state);
         noOverlays = getIntent().getBooleanExtra("oa_no_overlays", false);

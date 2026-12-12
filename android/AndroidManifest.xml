@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.openamalur.originalengine"
     android:installLocation="preferExternal"
-    android:versionCode="48"
-    android:versionName="0.1.45">
+    android:versionCode="49"
+    android:versionName="0.1.46">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -12,6 +12,9 @@
         android:label="Open Amalur" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher" android:hasCode="true"
         android:debuggable="false" android:allowBackup="false" android:extractNativeLibs="false">
+        <uses-native-library android:name="libcdsprpc.so" android:required="false" />
+        <uses-native-library android:name="libadsprpc.so" android:required="false" />
+        <uses-native-library android:name="libsdsprpc.so" android:required="false" />
         <activity android:name=".VeilActivity" android:theme="@style/OpenAmalurLaunch"
             android:exported="false" android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|fontScale|layoutDirection|locale">
