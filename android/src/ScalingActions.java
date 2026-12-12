@@ -18,10 +18,11 @@ import java.nio.file.StandardCopyOption;
 
 final class ScalingActions {
     static final String TITLE = "Scaling";
-    private static final int[] UPSCALER_VALUES = {0, 1, 2};
+    private static final int[] UPSCALER_VALUES = {0, 1, 3, 2};
     private static final String[] UPSCALER_LABELS = {
             "Android Hardware (Default)",
-            "SGSR v1 (Fast Mobile)",
+            "SGSR v1 (Fast Spatial)",
+            "SGSR v2 (Temporal)",
             "FSR 1.0 (EASU + RCAS)",
     };
     private static final int[] SCALE_VALUES = {100, 75, 50};
@@ -40,7 +41,7 @@ final class ScalingActions {
     void show() {
         File storage = GameStorage.root(activity);
         int initialUpscaler = readInt(storage == null ? null : new File(storage, "veil-upscaler-mode"), 0);
-        if (initialUpscaler < 0 || initialUpscaler > 2) initialUpscaler = 0;
+        if (initialUpscaler < 0 || initialUpscaler > 3) initialUpscaler = 0;
         int initialScale = readScalePercent(storage == null ? null : new File(storage, "veil-native-scaling"));
         final int[] current = {initialUpscaler, initialScale};
         final boolean[] needsRestart = {false};
@@ -107,6 +108,8 @@ final class ScalingActions {
                 note.setText("Android Hardware Scaling lets the display controller scale the buffer with minimal GPU cost.");
             } else if (current[0] == 1) {
                 note.setText("SGSR v1 runs a single fast mobile edge-sharpening Vulkan pass.");
+            } else if (current[0] == 3) {
+                note.setText("SGSR v2 runs temporal upscaling with motion vectors and native HUD/UI when 3D scale is below 100%.");
             } else {
                 note.setText("FSR 1.0 runs 2-pass EASU + RCAS edge reconstruction and sharpening.");
             }

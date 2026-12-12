@@ -21,6 +21,8 @@ SHADERS = {
         ("upscale_sgsr.frag", "oa_upscale_sgsr_fragment"),
         ("upscale_fsr_easu.frag", "oa_upscale_fsr_easu_fragment"),
         ("upscale_fsr_rcas.frag", "oa_upscale_fsr_rcas_fragment"),
+        ("upscale_sgsr2_convert.frag", "oa_upscale_sgsr2_convert_fragment"),
+        ("upscale_sgsr2_upscale.frag", "oa_upscale_sgsr2_upscale_fragment"),
     ),
 }
 

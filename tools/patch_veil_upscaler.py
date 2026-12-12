@@ -3,14 +3,16 @@
 from struct import iter_unpack, pack, unpack_from
 
 from amalur_script import parse_bytes
-from fit_veil_inventory import insert_callback
 from fit_veil_panels import Layout, TOP
 from mark_veil_portraits import Code, constant_value, insert
 from patch_veil_environment import repack_script
 
 UPSCALER_KEY = "VeilUpscalerMode"
 UPSCALER_LABELS = "m_veil_upscaler_labels"
-UPSCALER_CHOICES = ("Hardware", "SGSR v1", "FSR 1.0")
+UPSCALER_CHOICES = ("Hardware", "SGSR v1", "FSR 1.0", "SGSR v2")
+SCALE_3D_KEY = "Veil3DScale"
+SCALE_3D_LABELS = "m_veil_3d_scale_labels"
+SCALE_3D_CHOICES = ("100%", "83%", "67%", "50%")
 ROSE_LABEL_TOP = 5
 
 
@@ -25,47 +27,25 @@ def append_upscaler_callbacks(data):
         return pack(">I", len(raw)) + raw
 
     callbacks = []
-    for child in children[183:185]:
-        original = data[child["file_offset"]:child["end_file_offset"]]
-        if original.count(constant("VeilRenderResolution")) != 1:
-            raise ValueError("Unrecognized resolution callback")
-        callback = original.replace(constant("VeilRenderResolution"), constant(UPSCALER_KEY))
-        callbacks.append(callback.replace(constant("m_veil_resolution_labels"), constant(UPSCALER_LABELS)))
+    for key, labels in ((UPSCALER_KEY, UPSCALER_LABELS), (SCALE_3D_KEY, SCALE_3D_LABELS)):
+        for child in children[183:185]:
+            original = data[child["file_offset"]:child["end_file_offset"]]
+            if original.count(constant("VeilRenderResolution")) != 1:
+                raise ValueError("Unrecognized resolution callback")
+            callback = original.replace(constant("VeilRenderResolution"), constant(key))
+            callbacks.append(callback.replace(constant("m_veil_resolution_labels"), constant(labels)))
     result = data[:first] + pack(">I", len(children) + len(callbacks)) + data[first + 4:end]
     result += b"".join(callbacks) + data[end:]
-    return repack_script(data, parsed, result), len(children)
-
-
-def patch_named_template(data, root):
-    template = root["children"][112]
-    constants = [constant_value(c) for c in template["constants"]]
-    if UPSCALER_KEY in constants:
-        return data
-    ops = template["instructions"]
-    site, = (
-        op["pc"]
-        for op in ops
-        if op["opcode_name"] == "EQ" and op["C_raw"] == 256 + constants.index("antialiasing")
-    )
-    if ops[site]["A"] != 1 or ops[site + 1]["opcode_name"] != "JMP":
-        raise ValueError("Unrecognized Graphics named-choice selector")
-
-    def select_upscaler(fn):
-        code = Code(fn)
-        code.op("EQ", 1, ops[site]["B_raw"], 256 + code.index(UPSCALER_KEY))
-        # Jump past antialiasing's EQ, JMP +1, and fallback JMP +16 into the multi-choice branch.
-        code.wide("JMP", 0, 65535 + 3)
-        return code, fn["maximum_stack_size"]
-
-    return insert_callback(data, 112, site, select_upscaler)
+    base_idx = len(children)
+    return repack_script(data, parsed, result), base_idx, base_idx + 2
 
 
 def patch_options(data):
     parsed = parse_bytes(data)
     root = parsed["chunk"]["root_function"]
     constants = [constant_value(c) for c in root["constants"]]
-    if UPSCALER_KEY in constants:
-        raise ValueError("Upscaler option is already installed")
+    if UPSCALER_KEY in constants or SCALE_3D_KEY in constants:
+        raise ValueError("Upscaler or 3D scale option is already installed")
     if not {"Graphics", "Resolution", "m_options_list", "veil_native_hardware_scaling"}.issubset(
         value for value in constants if isinstance(value, str)
     ):
@@ -73,20 +53,13 @@ def patch_options(data):
     if root["instructions"][-1]["opcode_name"] != "RETURN":
         raise ValueError("Unrecognized Veil options initialization")
 
-    data = patch_named_template(data, root)
-    data, getter = append_upscaler_callbacks(data)
+    data, upscaler_getter, scale_3d_getter = append_upscaler_callbacks(data)
     parsed = parse_bytes(data)
     root = parsed["chunk"]["root_function"]
     base = root["maximum_stack_size"]
-    call, section, row, value, field, second, third = range(base, base + 7)
+    call, section, row, value, field, second, third, fourth = range(base, base + 8)
 
     code = Code(root)
-    code.op("NEWTABLE", value, len(UPSCALER_CHOICES), 0)
-    code.load(field, UPSCALER_CHOICES[0])
-    code.load(second, UPSCALER_CHOICES[1])
-    code.load(third, UPSCALER_CHOICES[2])
-    code.op("SETLIST", value, len(UPSCALER_CHOICES), 1)
-    code.wide("SETGLOBAL", value, code.index(UPSCALER_LABELS))
 
     def set_row(name, literal=None):
         if literal is not None:
@@ -94,46 +67,56 @@ def patch_options(data):
         code.load(field, name)
         code.op("SETTABLE_S", row, field, value)
 
-    code.glob(call, "table")
-    code.load(row, "insert")
-    code.op("GETTABLE_S", call, call, row)
-    code.op("DATA")
-    code.op("DATA")
-    code.glob(section, "m_options_list")
-    code.field(section, section, "Resolution")
-    code.op("NEWTABLE", row, 0, 8)
-    set_row("id", UPSCALER_KEY)
-    set_row("display", "Upscaler")
-    set_row("default", 1)
-    code.wide("CLOSURE", value, getter)
-    set_row("get")
-    code.wide("CLOSURE", value, getter + 1)
-    set_row("callback")
+    def emit_choice_row(key, display, labels_global, choices, getter_idx):
+        slots = (field, second, third, fourth)
+        assert len(choices) == len(slots)
+        code.op("NEWTABLE", value, len(choices), 0)
+        for reg, choice in zip(slots, choices):
+            code.load(reg, choice)
+        code.op("SETLIST", value, len(choices), 1)
+        code.wide("SETGLOBAL", value, code.index(labels_global))
 
-    code.op("NEWTABLE", value, len(UPSCALER_CHOICES), 0)
-    code.load(field, 0)
-    code.load(second, 1)
-    code.load(third, 2)
-    code.op("SETLIST", value, len(UPSCALER_CHOICES), 1)
-    set_row("params")
+        code.glob(call, "table")
+        code.load(row, "insert")
+        code.op("GETTABLE_S", call, call, row)
+        code.op("DATA")
+        code.op("DATA")
+        code.glob(section, "m_options_list")
+        code.field(section, section, "Resolution")
+        code.op("NEWTABLE", row, 0, 8)
+        set_row("id", key)
+        set_row("display", display)
+        set_row("default", 1)
+        code.wide("CLOSURE", value, getter_idx)
+        set_row("get")
+        code.wide("CLOSURE", value, getter_idx + 1)
+        set_row("callback")
 
-    code.op("NEWTABLE", value, len(UPSCALER_CHOICES), 0)
-    code.load(field, UPSCALER_CHOICES[0])
-    code.load(second, UPSCALER_CHOICES[1])
-    code.load(third, UPSCALER_CHOICES[2])
-    code.op("SETLIST", value, len(UPSCALER_CHOICES), 1)
-    set_row("display_vals")
+        code.op("NEWTABLE", value, len(choices), 0)
+        for idx, reg in enumerate(slots):
+            code.load(reg, idx)
+        code.op("SETLIST", value, len(choices), 1)
+        set_row("params")
 
-    code.op("NEWTABLE", value, 0, 2)
-    code.op("LOADBOOL", field, 1, 0)
-    for menu in ("main", "ledger"):
-        code.load(second, menu)
-        code.op("SETTABLE_S", value, second, field)
-    set_row("menu_type")
+        code.op("NEWTABLE", value, len(choices), 0)
+        for reg, choice in zip(slots, choices):
+            code.load(reg, choice)
+        code.op("SETLIST", value, len(choices), 1)
+        set_row("display_vals")
 
-    code.op("CALL_I", call, 3, 1)
+        code.op("NEWTABLE", value, 0, 2)
+        code.op("LOADBOOL", field, 1, 0)
+        for menu in ("main", "ledger"):
+            code.load(second, menu)
+            code.op("SETTABLE_S", value, second, field)
+        set_row("menu_type")
 
-    start, end, replacement = insert(data, root, len(root["instructions"]) - 1, code, base + 7)
+        code.op("CALL_I", call, 3, 1)
+
+    emit_choice_row(UPSCALER_KEY, "Upscaler", UPSCALER_LABELS, UPSCALER_CHOICES, upscaler_getter)
+    emit_choice_row(SCALE_3D_KEY, "3D Render Scale", SCALE_3D_LABELS, SCALE_3D_CHOICES, scale_3d_getter)
+
+    start, end, replacement = insert(data, root, len(root["instructions"]) - 1, code, base + 8)
     result = repack_script(data, parsed, data[:start] + replacement + data[end:])
     parse_bytes(result)
     return result

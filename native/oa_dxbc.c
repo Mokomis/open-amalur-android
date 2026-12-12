@@ -64,13 +64,14 @@ typedef struct {
     struct { uint32_t t, a, b, c, d, id; } comps[MAX_CACHE];
     int ncomps;
     uint32_t temps[256], ntemps;
-    uint32_t in_vars[32], in_kind[32], in_is_pos[32], out_vars[32], depth_var;
-    uint32_t cb_vars[16], tex_vars[32], tex_types[32], si_types[32], tex_kind[32], sampler_vars[16], sampler_t;
-    uint32_t iface[64], niface;
+    uint32_t in_vars[32], in_kind[32], in_is_pos[32], out_vars[32], depth_var, pos_out_var;
+    uint32_t cb_vars[16], prev_cb_vars[16], tex_vars[32], tex_types[32], si_types[32], tex_kind[32], sampler_vars[16], sampler_t;
+    uint32_t iface[128], niface;
     uint32_t depth_tex; /* t# used with sample_c */
     struct { uint32_t kind, sd, depth, img, si; } images[16];
     int nimages, has_1d;
-    int render_regions, has_image_query;
+    int render_regions, has_image_query, motion_vectors, motion_pass;
+    uint32_t mv_prev_var, mv_curr_var, mv_out_var, mv_pass2_label;
     uint32_t region_constants;
     uint32_t icb_var;
     oa_shader_info *info;
@@ -212,11 +213,12 @@ static uint32_t un(ctx *c, uint32_t op, uint32_t t, uint32_t a) {
 static uint32_t region_constant(ctx *c, uint32_t member, uint32_t type) {
     if (!c->region_constants) {
         uint32_t block = id(c);
-        ins(&c->types, OpTypeStruct, 4, block, c->vec2[K_FLOAT], c->vec2[K_UINT], c->vec2[K_UINT]);
+        ins(&c->types, OpTypeStruct, 5, block, c->vec2[K_FLOAT], c->vec2[K_UINT], c->vec2[K_UINT], c->vec2[K_FLOAT]);
         ins(&c->annot, OpDecorate, 2, block, U(D_Block));
         ins(&c->annot, OpMemberDecorate, 4, block, U(0), U(D_Offset), U(offsetof(oa_dxbc_render_regions, position_to_logical)));
         ins(&c->annot, OpMemberDecorate, 4, block, U(1), U(D_Offset), U(offsetof(oa_dxbc_render_regions, pixel_regions)));
         ins(&c->annot, OpMemberDecorate, 4, block, U(2), U(D_Offset), U(offsetof(oa_dxbc_render_regions, vertex_regions)));
+        ins(&c->annot, OpMemberDecorate, 4, block, U(3), U(D_Offset), U(offsetof(oa_dxbc_render_regions, jitter_clip)));
         c->region_constants = id(c);
         ins(&c->types, OpVariable, 3, ptr_t(c, SC_PushConstant, block), c->region_constants, U(SC_PushConstant));
     }
@@ -224,6 +226,24 @@ static uint32_t region_constant(ctx *c, uint32_t member, uint32_t type) {
     ins(&c->code, OpAccessChain, 4, ptr_t(c, SC_PushConstant, type), address, c->region_constants, cuint(c, member));
     ins(&c->code, OpLoad, 3, type, value, address);
     return value;
+}
+
+static void emit_position_jitter(ctx *c) {
+    if (!c->block_open || !c->render_regions || c->info->is_pixel || !c->pos_out_var) return;
+    uint32_t pos = id(c), jit = region_constant(c, 3, c->vec2[K_FLOAT]);
+    ins(&c->code, OpLoad, 3, c->vec4[K_FLOAT], pos, c->pos_out_var);
+    uint32_t px = id(c), py = id(c), pz = id(c), pw = id(c), jx = id(c), jy = id(c);
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], px, pos, U(0));
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], py, pos, U(1));
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], pz, pos, U(2));
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], pw, pos, U(3));
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], jx, jit, U(0));
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], jy, jit, U(1));
+    uint32_t nx = bin(c, OpFAdd, c->scalar[K_FLOAT], px, bin(c, OpFMul, c->scalar[K_FLOAT], jx, pw));
+    uint32_t ny = bin(c, OpFAdd, c->scalar[K_FLOAT], py, bin(c, OpFMul, c->scalar[K_FLOAT], jy, pw));
+    uint32_t jpos = id(c);
+    ins(&c->code, OpCompositeConstruct, 6, c->vec4[K_FLOAT], jpos, nx, ny, pz, pw);
+    ins(&c->code, OpStore, 2, c->pos_out_var, jpos);
 }
 
 static uint32_t next_word(ctx *c) {
@@ -322,12 +342,14 @@ static uint32_t load_raw(ctx *c, operand *o) {
         return r;
     }
     case R_CB: {
-        uint32_t slot = o->index[0], idx, p;
+        uint32_t slot = o->index[0], idx, p, cb_var;
         if (slot >= 16 || !c->cb_vars[slot]) { fail(c, "cb%u not declared", slot); return r; }
+        cb_var = (c->motion_vectors && !c->info->is_pixel && c->motion_pass == 0 && c->prev_cb_vars[slot])
+            ? c->prev_cb_vars[slot] : c->cb_vars[slot];
         idx = cuint(c, o->index[1]);
         if (o->has_rel[1]) idx = o->index[1] ? bin(c, OpIAdd, c->scalar[K_UINT], o->rel_id[1], idx) : o->rel_id[1];
         p = id(c);
-        ins(&c->code, OpAccessChain, 5, ptr_t(c, SC_Uniform, c->vec4[K_FLOAT]), p, c->cb_vars[slot], cuint(c, 0), idx);
+        ins(&c->code, OpAccessChain, 5, ptr_t(c, SC_Uniform, c->vec4[K_FLOAT]), p, cb_var, cuint(c, 0), idx);
         ins(&c->code, OpLoad, 3, c->vec4[K_FLOAT], r, p);
         return r;
     }
@@ -466,7 +488,7 @@ static int read_sig(const char *p, uint32_t len, oa_sig_element *out) {
 static uint32_t declare_var(ctx *c, uint32_t type, uint32_t sc) {
     uint32_t r = id(c);
     ins(&c->types, OpVariable, 3, ptr_t(c, sc, type), r, sc);
-    if ((sc == SC_Input || sc == SC_Output) && c->niface < 64) c->iface[c->niface++] = r;
+    if ((sc == SC_Input || sc == SC_Output) && c->niface < 128) c->iface[c->niface++] = r;
     return r;
 }
 
@@ -513,7 +535,10 @@ static void dcl_output(ctx *c, uint32_t op) {
     reg = o.index[0];
     if (reg >= 32 || c->out_vars[reg]) return;
     c->out_vars[reg] = declare_var(c, c->vec4[K_FLOAT], SC_Output);
-    if (sys == 1) ins(&c->annot, OpDecorate, 3, c->out_vars[reg], U(D_BuiltIn), U(B_Position));
+    if (sys == 1) {
+        ins(&c->annot, OpDecorate, 3, c->out_vars[reg], U(D_BuiltIn), U(B_Position));
+        c->pos_out_var = c->out_vars[reg];
+    }
     else if (sys) fail(c, "unsupported output system value %u", sys);
     else ins(&c->annot, OpDecorate, 3, c->out_vars[reg], U(D_Location), reg);
 }
@@ -537,8 +562,77 @@ static void dcl_cb(ctx *c) {
     ins(&c->annot, OpDecorate, 3, var, U(D_DescriptorSet), U(0));
     ins(&c->annot, OpDecorate, 3, var, U(D_Binding), base + OA_BIND_CB + slot);
     c->cb_vars[slot] = var;
+    if (c->motion_vectors && !c->info->is_pixel) {
+        uint32_t prev_var = declare_var(c, st, SC_Uniform);
+        ins(&c->annot, OpDecorate, 3, prev_var, U(D_DescriptorSet), U(0));
+        ins(&c->annot, OpDecorate, 3, prev_var, U(D_Binding), base + OA_BIND_PREV_CB + slot);
+        c->prev_cb_vars[slot] = prev_var;
+    }
     c->info->cb_mask |= (uint16_t)(1u << slot);
     c->info->cb_sizes[slot] = n * 16;
+}
+
+static uint32_t ensure_mv_out_var(ctx *c) {
+    if (c->out_vars[0]) return c->out_vars[0];
+    if (!c->mv_out_var) {
+        c->mv_out_var = declare_var(c, c->vec4[K_FLOAT], SC_Output);
+        ins(&c->annot, OpDecorate, 3, c->mv_out_var, U(D_Location), U(0));
+    }
+    return c->mv_out_var;
+}
+
+static uint32_t mv_safe_w(ctx *c, uint32_t clip) {
+    uint32_t w = id(c), eps = cfloat(c, 1e-5f), ge = id(c), res = id(c);
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], w, clip, U(3));
+    ins(&c->code, OpFOrdGreaterThanEqual, 4, c->bool_t, ge, w, eps);
+    ins(&c->code, OpSelect, 5, c->scalar[K_FLOAT], res, ge, w, eps);
+    return res;
+}
+
+static void emit_motion_return(ctx *c) {
+    if (!c->block_open || !c->motion_vectors) return;
+    if (!c->info->is_pixel) {
+        if (c->motion_pass == 0) {
+            if (c->pos_out_var && c->mv_prev_var) {
+                uint32_t pos = id(c);
+                ins(&c->code, OpLoad, 3, c->vec4[K_FLOAT], pos, c->pos_out_var);
+                ins(&c->code, OpStore, 2, c->mv_prev_var, pos);
+            }
+            ins(&c->code, OpBranch, 1, c->mv_pass2_label);
+            c->block_open = 0;
+            return;
+        }
+        if (c->pos_out_var && c->mv_curr_var) {
+            uint32_t pos = id(c);
+            ins(&c->code, OpLoad, 3, c->vec4[K_FLOAT], pos, c->pos_out_var);
+            ins(&c->code, OpStore, 2, c->mv_curr_var, pos);
+        }
+        emit_position_jitter(c);
+        ins(&c->code, OpReturn, 0);
+        c->block_open = 0;
+        return;
+    }
+    uint32_t prev_clip = id(c), curr_clip = id(c);
+    ins(&c->code, OpLoad, 3, c->vec4[K_FLOAT], prev_clip, c->mv_prev_var);
+    ins(&c->code, OpLoad, 3, c->vec4[K_FLOAT], curr_clip, c->mv_curr_var);
+    uint32_t pw = mv_safe_w(c, prev_clip), cw = mv_safe_w(c, curr_clip);
+    uint32_t px = id(c), py = id(c), cx = id(c), cy = id(c);
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], px, prev_clip, U(0));
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], py, prev_clip, U(1));
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], cx, curr_clip, U(0));
+    ins(&c->code, OpCompositeExtract, 4, c->scalar[K_FLOAT], cy, curr_clip, U(1));
+    uint32_t pnx = bin(c, OpFDiv, c->scalar[K_FLOAT], px, pw);
+    uint32_t pny = bin(c, OpFDiv, c->scalar[K_FLOAT], py, pw);
+    uint32_t cnx = bin(c, OpFDiv, c->scalar[K_FLOAT], cx, cw);
+    uint32_t cny = bin(c, OpFDiv, c->scalar[K_FLOAT], cy, cw);
+    uint32_t half = cfloat(c, 0.5f);
+    uint32_t dx = bin(c, OpFMul, c->scalar[K_FLOAT], bin(c, OpFSub, c->scalar[K_FLOAT], pnx, cnx), half);
+    uint32_t dy = bin(c, OpFMul, c->scalar[K_FLOAT], bin(c, OpFSub, c->scalar[K_FLOAT], cny, pny), half);
+    uint32_t mv = id(c), dst = ensure_mv_out_var(c);
+    ins(&c->code, OpCompositeConstruct, 6, c->vec4[K_FLOAT], mv, dx, dy, cfloat(c, 0.0f), cfloat(c, 1.0f));
+    ins(&c->code, OpStore, 2, dst, mv);
+    ins(&c->code, OpReturn, 0);
+    c->block_open = 0;
 }
 
 static void dcl_resource(ctx *c, uint32_t w) {
@@ -651,11 +745,16 @@ static uint32_t render_region_coord(ctx *c, uint32_t slot, uint32_t image, uint3
         ins(&c->head, OpCapability, 1, U(50)); /* ImageQuery */
         c->has_image_query = 1;
     }
+    uint32_t is_med = bin(c, OpBitwiseAnd, c->scalar[K_UINT], medium, bit);
+    is_med = bin(c, OpINotEqual, c->bool_t, is_med, cuint(c, 0));
     low = bin(c, OpBitwiseAnd, c->scalar[K_UINT], low, bit);
     low = bin(c, OpINotEqual, c->bool_t, low, cuint(c, 0));
+    uint32_t i3 = const_t(c, c->scalar[K_INT], 3);
     uint32_t i4 = const_t(c, c->scalar[K_INT], 4), i5 = const_t(c, c->scalar[K_INT], 5);
-    uint32_t i6 = const_t(c, c->scalar[K_INT], 6), factor = id(c), factor2 = id(c);
-    ins(&c->code, OpSelect, 5, c->scalar[K_INT], factor, low, i4, i5);
+    uint32_t i6 = const_t(c, c->scalar[K_INT], 6);
+    uint32_t low_factor = id(c), factor = id(c), factor2 = id(c);
+    ins(&c->code, OpSelect, 5, c->scalar[K_INT], low_factor, is_med, i3, i4);
+    ins(&c->code, OpSelect, 5, c->scalar[K_INT], factor, low, low_factor, i5);
     ins(&c->code, OpCompositeConstruct, 4, c->vec2[K_INT], factor2, factor, factor);
     uint32_t size = id(c);
     ins(&c->code, OpImageQuerySizeLod, 4, c->vec2[K_INT], size, image, const_t(c, c->scalar[K_INT], 0));
@@ -745,6 +844,17 @@ static void instruction(ctx *c) {
     operand d, a, b, e, f;
     uint32_t t4 = c->vec4[K_FLOAT], ti = c->vec4[K_INT], tu = c->vec4[K_UINT];
 
+    if (c->motion_vectors && c->motion_pass == 1) {
+        if (op == S_CUSTOMDATA) {
+            uint32_t words = next_word(c);
+            c->pc = start + words;
+            return;
+        }
+        if (op >= S_DCL_RESOURCE) {
+            c->pc = start + len;
+            return;
+        }
+    }
     if (op == S_CUSTOMDATA) {
         uint32_t words = next_word(c);
         if (((w >> 11) & 0x1f) == 3 && words >= 6) { /* immediate constant buffer: vec4s */
@@ -1019,8 +1129,13 @@ static void instruction(ctx *c) {
         start_block(c, c->if_end[c->if_depth]);
         break;
     case S_RET:
-        ins(&c->code, OpReturn, 0);
-        c->block_open = 0;
+        if (c->motion_vectors) {
+            emit_motion_return(c);
+        } else {
+            emit_position_jitter(c);
+            ins(&c->code, OpReturn, 0);
+            c->block_open = 0;
+        }
         break;
     default:
         fail(c, "unsupported SM4 opcode %u", op);
@@ -1036,7 +1151,7 @@ static void append(section *out, const section *s) {
 }
 
 static int translate(const void *dxbc, size_t size, oa_shader_info *info, uint32_t **spirv, size_t *words,
-                     char *err, size_t err_size, int render_regions) {
+                     char *err, size_t err_size, int render_regions, int motion_vectors) {
     const uint8_t *d = dxbc;
     uint32_t len, shex_len, version, i;
     const char *p;
@@ -1067,6 +1182,7 @@ static int translate(const void *dxbc, size_t size, oa_shader_info *info, uint32
     }
     c->next_id = 1;
     c->render_regions = render_regions;
+    c->motion_vectors = motion_vectors;
     ins(&c->head, OpCapability, 1, U(1)); /* Shader */
     c->glsl = id(c);
     c->void_t = id(c);
@@ -1097,6 +1213,14 @@ static int translate(const void *dxbc, size_t size, oa_shader_info *info, uint32
     }
     c->sampler_t = id(c);
     ins(&c->types, OpTypeSampler, 1, c->sampler_t);
+    if (motion_vectors) {
+        uint32_t sc = info->is_pixel ? SC_Input : SC_Output;
+        c->mv_prev_var = declare_var(c, c->vec4[K_FLOAT], sc);
+        ins(&c->annot, OpDecorate, 3, c->mv_prev_var, U(D_Location), U(14));
+        c->mv_curr_var = declare_var(c, c->vec4[K_FLOAT], sc);
+        ins(&c->annot, OpDecorate, 3, c->mv_curr_var, U(D_Location), U(15));
+        if (!info->is_pixel) c->mv_pass2_label = id(c);
+    }
     prepass(c);
     main_id = id(c);
     label = id(c);
@@ -1104,7 +1228,24 @@ static int translate(const void *dxbc, size_t size, oa_shader_info *info, uint32
     c->block_open = 1;
     while (c->pc < c->tn && !c->failed) instruction(c);
     if (c->failed) goto done;
-    if (c->block_open) ins(&c->code, OpReturn, 0);
+    if (motion_vectors && !info->is_pixel) {
+        if (c->block_open) emit_motion_return(c);
+        c->motion_pass = 1;
+        c->pc = 2;
+        c->if_depth = 0;
+        c->loop_depth = 0;
+        start_block(c, c->mv_pass2_label);
+        while (c->pc < c->tn && !c->failed) instruction(c);
+        if (c->failed) goto done;
+        if (c->block_open) emit_motion_return(c);
+    } else if (c->block_open) {
+        if (motion_vectors) {
+            emit_motion_return(c);
+        } else {
+            emit_position_jitter(c);
+            ins(&c->code, OpReturn, 0);
+        }
+    }
 
     /* Assemble. */
     put(&out, 0x07230203);
@@ -1159,9 +1300,13 @@ done:
 }
 
 int oa_dxbc_translate(const void *dxbc, size_t size, oa_shader_info *info, uint32_t **spirv, size_t *words, char *err, size_t err_size) {
-    return translate(dxbc, size, info, spirv, words, err, err_size, 0);
+    return translate(dxbc, size, info, spirv, words, err, err_size, 0, 0);
 }
 
 int oa_dxbc_translate_regions(const void *dxbc, size_t size, oa_shader_info *info, uint32_t **spirv, size_t *words, char *err, size_t err_size) {
-    return translate(dxbc, size, info, spirv, words, err, err_size, 1);
+    return translate(dxbc, size, info, spirv, words, err, err_size, 1, 0);
+}
+
+int oa_dxbc_translate_motion(const void *dxbc, size_t size, oa_shader_info *info, uint32_t **spirv, size_t *words, char *err, size_t err_size) {
+    return translate(dxbc, size, info, spirv, words, err, err_size, 1, 1);
 }
