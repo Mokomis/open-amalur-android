@@ -37,6 +37,8 @@ def build(args):
                                     f'android:name="{PACKAGE}.CrashReportProvider"')
         manifest = manifest.replace(f'android:authorities="{PACKAGE}.crashreports"',
                                     f'android:authorities="{args.application_id}.crashreports"')
+        if args.npu_dir is not None:
+            manifest = manifest.replace('android:extractNativeLibs="false"', 'android:extractNativeLibs="true"')
         engine_pin = None
         library = args.library
         if args.local_engine is not None:
@@ -100,6 +102,16 @@ def build(args):
                 value = getattr(args, flag)
                 if value is not None:
                     apk.write(value, "assets/" + name, compress_type=ZIP_STORED)
+            if args.npu_dir is not None:
+                for so in ("libonnxruntime.so", "libQnnHtp.so", "libQnnHtpV79Stub.so", "libQnnSystem.so"):
+                    apk.write(args.npu_dir / so, "lib/arm64-v8a/" + so, compress_type=ZIP_STORED)
+                apk.write(args.npu_dir / "libQnnHtpV79Skel.so", "assets/qnn/libQnnHtpV79Skel.so",
+                          compress_type=ZIP_STORED)
+                ctx_files = sorted(args.npu_dir.glob("quicksrnet_*_v79_ctx*"))
+                if not ctx_files:
+                    raise FileNotFoundError(f"No quicksrnet_*_v79_ctx* assets found in {args.npu_dir}")
+                for asset in ctx_files:
+                    apk.write(asset, "assets/qnn/" + asset.name, compress_type=ZIP_STORED)
 
         aligned = work / "aligned.apk"
         run(tools / "zipalign.exe", "-f", "-P", "16", "4", unsigned, aligned)
@@ -129,6 +141,7 @@ def main():
     parser.add_argument("--application-id", default=PACKAGE)
     parser.add_argument("--waterfall", type=Path, help="package the prepared Veil portrait loop")
     parser.add_argument("--prototype-ui", type=Path)
+    parser.add_argument("--npu-dir", type=Path, help="directory containing QNN HTP / ONNX Runtime NPU assets")
     parser.add_argument("--bundled-vulkan", action="store_true",
                         help="mark a test build that ships its own Vulkan driver, so setup skips "
                              "the system driver version warning")

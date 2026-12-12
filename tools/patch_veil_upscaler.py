@@ -9,7 +9,7 @@ from patch_veil_environment import repack_script
 
 UPSCALER_KEY = "VeilUpscalerMode"
 UPSCALER_LABELS = "m_veil_upscaler_labels"
-UPSCALER_CHOICES = ("Hardware", "SGSR v1", "FSR 1.0", "SGSR v2")
+UPSCALER_CHOICES = ("Hardware", "SGSR v1", "FSR 1.0", "SGSR v2", "NPU (QNN)")
 SCALE_3D_KEY = "Veil3DScale"
 SCALE_3D_LABELS = "m_veil_3d_scale_labels"
 SCALE_3D_CHOICES = ("100%", "83%", "67%", "50%")
@@ -57,7 +57,7 @@ def patch_options(data):
     parsed = parse_bytes(data)
     root = parsed["chunk"]["root_function"]
     base = root["maximum_stack_size"]
-    call, section, row, value, field, second, third, fourth = range(base, base + 8)
+    call, section, row, value, field, second, third, fourth, fifth = range(base, base + 9)
 
     code = Code(root)
 
@@ -68,7 +68,7 @@ def patch_options(data):
         code.op("SETTABLE_S", row, field, value)
 
     def emit_choice_row(key, display, labels_global, choices, getter_idx):
-        slots = (field, second, third, fourth)
+        slots = (field, second, third, fourth, fifth)[:len(choices)]
         assert len(choices) == len(slots)
         code.op("NEWTABLE", value, len(choices), 0)
         for reg, choice in zip(slots, choices):
@@ -116,7 +116,7 @@ def patch_options(data):
     emit_choice_row(UPSCALER_KEY, "Upscaler", UPSCALER_LABELS, UPSCALER_CHOICES, upscaler_getter)
     emit_choice_row(SCALE_3D_KEY, "3D Render Scale", SCALE_3D_LABELS, SCALE_3D_CHOICES, scale_3d_getter)
 
-    start, end, replacement = insert(data, root, len(root["instructions"]) - 1, code, base + 8)
+    start, end, replacement = insert(data, root, len(root["instructions"]) - 1, code, base + 9)
     result = repack_script(data, parsed, data[:start] + replacement + data[end:])
     parse_bytes(result)
     return result

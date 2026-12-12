@@ -122,7 +122,7 @@ static void load_upscaler_locked(const char *root)
             int option;
             char extra;
             if (fscanf(file, "%d %c", &option, &extra) == 1 &&
-                option >= OA_UPSCALE_NONE && option <= OA_UPSCALE_SGSR2)
+                option >= OA_UPSCALE_NONE && option <= OA_UPSCALE_NPU)
                 atomic_store(&upscaler_mode, option);
             fclose(file);
         }
@@ -338,7 +338,7 @@ static int save_setting(const char *path, const char *value)
 
 int veil_upscaler_set_mode(int mode)
 {
-    if (mode < OA_UPSCALE_NONE || mode > OA_UPSCALE_SGSR2)
+    if (mode < OA_UPSCALE_NONE || mode > OA_UPSCALE_NPU)
         return 0;
     pthread_mutex_lock(&lock);
     char value[4];
@@ -382,7 +382,7 @@ int veil_native_scaling_write(const char *section, const char *key, const char *
     int preset = (int)parsed;
 
     pthread_mutex_lock(&lock);
-    int count = resolution ? resolution_count : (upscaler || scale_3d) ? 4 : setting ? 2 : PRESET_COUNT;
+    int count = resolution ? resolution_count : upscaler ? 5 : scale_3d ? 4 : setting ? 2 : PRESET_COUNT;
     if (preset >= count) {
         pthread_mutex_unlock(&lock);
         return 0;

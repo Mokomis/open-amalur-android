@@ -73,13 +73,15 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[3], "upscaler")) {
         veil_native_scaling_percent(argv[1]);
         assert(veil_upscaler_mode(NULL) == OA_UPSCALE_NONE);
-        assert(!veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "4"));
+        assert(!veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "5"));
         assert(!veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "-1"));
-        assert(veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "3"));
-        assert(veil_upscaler_mode(NULL) == OA_UPSCALE_SGSR2);
+        assert(veil_native_scaling_write("DEFAULT", "VeilUpscalerMode", "4"));
+        assert(veil_upscaler_mode(NULL) == OA_UPSCALE_NPU);
         char value[8];
         assert(veil_native_scaling_read("DEFAULT", "VeilUpscalerMode", value));
-        assert(!strcmp(value, "3"));
+        assert(!strcmp(value, "4"));
+        assert(veil_upscaler_set_mode(OA_UPSCALE_SGSR2));
+        assert(veil_upscaler_mode(NULL) == OA_UPSCALE_SGSR2);
         assert(veil_upscaler_set_mode(OA_UPSCALE_FSR1));
         assert(veil_upscaler_mode(NULL) == OA_UPSCALE_FSR1);
         return 0;
